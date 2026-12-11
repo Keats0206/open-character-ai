@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect, useRef, use } from "react";
+import { useState, useEffect, useRef, use, Fragment } from "react";
+import { gravityContext } from "@gravity-ai/api";
+import SponsoredCard from "@/components/SponsoredCard";
 import { useRouter } from "next/navigation";
 import { useSession, signIn, signOut } from "next-auth/react";
 import Link from "next/link";
@@ -204,6 +206,7 @@ export default function ChatSpace({ params }) {
   // Core state
   const [activeChat, setActiveChat] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [sponsoredAds, setSponsoredAds] = useState({}); // assistantMessageId -> Gravity ad
   const [inputMessage, setInputMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [sidebarChats, setSidebarChats] = useState([]);
@@ -362,6 +365,9 @@ export default function ChatSpace({ params }) {
           temperature,
           maxTokens,
           reasoning,
+          gravity_context: session?.user?.id
+            ? gravityContext({ sessionId: chatId, user: { userId: session.user.id } })
+            : undefined,
         }),
       });
 
@@ -386,6 +392,9 @@ export default function ChatSpace({ params }) {
         ]);
         if (data.remainingCredits !== undefined) {
           setOverrideCredits(data.remainingCredits);
+        }
+        if (data.sponsored) {
+          setSponsoredAds((prev) => ({ ...prev, [data.assistantMessage.id]: data.sponsored }));
         }
       }
     } catch (err) {
@@ -959,8 +968,8 @@ export default function ChatSpace({ params }) {
                 const totalSwipes = m.swipes?.length || 1;
 
                 return (
+                  <Fragment key={m.id}>
                   <div
-                    key={m.id}
                     className={`flex items-start gap-3 max-w-[85%] ${
                       isUser ? "self-end flex-row-reverse" : "self-start"
                     }`}
@@ -1138,6 +1147,8 @@ export default function ChatSpace({ params }) {
                       </div>
                     </div>
                   </div>
+                  {!isUser && sponsoredAds[m.id] && <SponsoredCard ad={sponsoredAds[m.id]} />}
+                  </Fragment>
                 );
               })}
 

@@ -4,6 +4,7 @@ import { getAuthenticatedUser, getOwnedChat } from "@/lib/auth-helpers";
 import { assemblePrompt, findMatchingLoreEntries } from "@/lib/prompt-builder";
 import { getActiveLoreEntriesForChat } from "@/lib/lorebook";
 import { GenerationService } from "@/lib/services/generation";
+import { fetchChatAd, isGravityEnabled, AD_EVERY_N_REPLIES } from "@/lib/gravity";
 
 export async function GET(req, { params }) {
   try {
@@ -198,6 +199,18 @@ export async function POST(req, { params }) {
       historyCount: 10,
     });
 
+    // Gravity ad: free (non-custom-key) users, new turns only, frequency-capped.
+    // Runs in parallel with generation and never touches the prompt or saved messages.
+    const assistantReplyCount = previousMessages.filter((m) => m.role === "assistant").length;
+    const adEligible =
+      isGravityEnabled() &&
+      action === "generate" &&
+      !isUsingCustomKey &&
+      assistantReplyCount % AD_EVERY_N_REPLIES === 0;
+    const adPromise = adEligible
+      ? fetchChatAd(req, body, previousMessages.slice(-4))
+      : Promise.resolve(null);
+
     // Execute generation via durable GenerationService
     const generationResult = await GenerationService.run({
       chatId: id,
@@ -317,6 +330,7 @@ export async function POST(req, { params }) {
       userMessage,
       assistantMessage,
       remainingCredits: generationResult.remainingCredits,
+      sponsored: await adPromise,
     });
   } catch (error) {
     console.error("[MESSAGES_POST_ERROR]", error.message);

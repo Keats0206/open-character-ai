@@ -1,0 +1,47 @@
+import { Gravity } from "@gravity-ai/api";
+
+// Gravity contextual ads. Server-only: reads GRAVITY_API_KEY from env.
+// Test ads (no billing) unless GRAVITY_PRODUCTION=true.
+const gravity = process.env.GRAVITY_API_KEY
+  ? new Gravity({
+      production: process.env.GRAVITY_PRODUCTION === "true",
+      timeoutMs: 2500,
+    })
+  : null;
+
+const PLACEMENT_ID = process.env.GRAVITY_PLACEMENT_ID || "chat_below_response";
+
+// Show an ad at most once every N assistant replies.
+export const AD_EVERY_N_REPLIES = Number(process.env.GRAVITY_AD_EVERY_N || 3);
+
+export function isGravityEnabled() {
+  return Boolean(gravity);
+}
+
+/**
+ * Fetch one below-response ad for a chat turn. Never throws; resolves to an ad or null.
+ * @param {Request} req - the incoming Next.js request (for end-user IP / UA headers)
+ * @param {object} body - parsed request body (may carry gravity_context from the client)
+ * @param {{role: string, content: string}[]} messages - recent conversation
+ */
+export async function fetchChatAd(req, body, messages) {
+  if (!gravity) return null;
+  try {
+    const incoming = {
+      body: { gravity_context: body?.gravity_context },
+      headers: Object.fromEntries(req.headers.entries()),
+    };
+    const { ads, status, error } = await gravity.getAds(
+      incoming,
+      messages
+        .filter((m) => m.content && (m.role === "user" || m.role === "assistant"))
+        .map((m) => ({ role: m.role, content: m.content })),
+      [{ placement: "below_response", placement_id: PLACEMENT_ID }]
+    );
+    if (error && status !== 204) console.warn("[GRAVITY]", status, error);
+    return ads?.[0] || null;
+  } catch (err) {
+    console.warn("[GRAVITY_ERROR]", err?.message);
+    return null;
+  }
+}
