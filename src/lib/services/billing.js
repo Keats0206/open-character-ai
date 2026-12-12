@@ -15,7 +15,7 @@ export const BillingService = {
             currency: "usd",
             product_data: {
               name: `${config.stripe.plans[planId].name}`,
-              description: `Purchase ${plan.credits} credits to perform AI generations.`,
+              description: `Add ${plan.credits} credits for ${plan.credits / 2} roleplay replies on RoleLM.`,
             },
             unit_amount: plan.price,
           },

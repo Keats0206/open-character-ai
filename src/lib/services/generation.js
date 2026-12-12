@@ -1,9 +1,108 @@
+import { streamText } from "ai";
+import { openai } from "@ai-sdk/openai";
 import { prisma } from "../prisma.js";
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const MAX_POLL_TIMEOUT_MS = 60000; // 60 seconds maximum generation polling deadline
 const POLL_INTERVAL_MS = 1500;
+
+async function generateWithMuApi({ apiKey, imageUrl, prompt, systemPrompt, model, temperature, maxTokens, reasoning, generationRun }) {
+  const isVision = Boolean(imageUrl);
+  const apiUrl = isVision
+    ? "https://api.muapi.ai/api/v1/openrouter-vision"
+    : "https://api.muapi.ai/api/v1/any-llm-models";
+
+  const payload = {
+    prompt,
+    system_prompt: systemPrompt,
+    model,
+    temperature: parseFloat(temperature),
+    max_tokens: parseInt(maxTokens),
+    reasoning: Boolean(reasoning),
+  };
+
+  if (isVision) {
+    payload.images_list = [imageUrl];
+  }
+
+  const response = await fetch(apiUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey,
+    },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    let errMessage = response.statusText;
+    try {
+      const errData = await response.json();
+      errMessage = errData.detail || errData.error?.message || errData.message || response.statusText;
+    } catch {
+      try {
+        errMessage = await response.text();
+      } catch {}
+    }
+
+    throw new Error(`MuAPI request failed (${response.status}): ${errMessage}`);
+  }
+
+  const data = await response.json();
+  const requestId = data.request_id;
+  if (!requestId) {
+    throw new Error("Failed to initialize upstream generation task");
+  }
+
+  // Update generation run with upstream request ID
+  await prisma.generationRun.update({
+    where: { id: generationRun.id },
+    data: { requestId, status: "running" },
+  });
+
+  // 4. Bounded polling with deadline safeguard
+  let completedText = "";
+  const startTime = Date.now();
+
+  while (Date.now() - startTime < MAX_POLL_TIMEOUT_MS) {
+    await delay(POLL_INTERVAL_MS);
+
+    const checkRes = await fetch(`https://api.muapi.ai/api/v1/predictions/${requestId}/result`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+      },
+    });
+
+    if (checkRes.ok) {
+      const checkData = await checkRes.json();
+      const state = (checkData.status || checkData.state || "processing").toLowerCase();
+
+      if (state === "completed" || state === "succeeded") {
+        completedText =
+          checkData.outputs?.[0] ||
+          (typeof checkData.output === "string" ? checkData.output : "") ||
+          checkData.output?.text ||
+          checkData.output?.choices?.[0]?.message?.content ||
+          checkData.response ||
+          "";
+        break;
+      } else if (state === "failed") {
+        throw new Error("Generation task failed upstream");
+      } else if (state === "cancelled") {
+        throw new Error("Generation was cancelled");
+      }
+    }
+  }
+
+  if (!completedText && Date.now() - startTime >= MAX_POLL_TIMEOUT_MS) {
+    throw new Error("Generation timed out.");
+  }
+
+  return completedText;
+}
 
 /**
  * Service to manage model generations with durable lifecycle,
@@ -27,8 +126,10 @@ export class GenerationService {
     imageUrl = null,
     cost = 2,
     customApiKey = null,
+    onDelta = null, // called with each chunk of reply text as it arrives
   }) {
     const isUsingCustomKey = Boolean(customApiKey && customApiKey.trim().length > 0);
+    if (!isUsingCustomKey) model = "gpt-4o-mini";
     const effectiveCost = isUsingCustomKey ? 0 : cost;
     const idempotencyKey = `gen_${chatId}_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 
@@ -51,10 +152,12 @@ export class GenerationService {
     if (!isUsingCustomKey && effectiveCost > 0) {
       // Deduct credits and record ledger entry
       await prisma.$transaction(async (tx) => {
-        await tx.user.update({
-          where: { id: userId },
+        const debit = await tx.user.updateMany({
+          where: { id: userId, credits: { gte: effectiveCost } },
           data: { credits: { decrement: effectiveCost } },
         });
+
+        if (!debit.count) throw Object.assign(new Error("Insufficient credits"), { statusCode: 402 });
 
         ledgerEntry = await tx.creditLedgerEntry.create({
           data: {
@@ -73,7 +176,7 @@ export class GenerationService {
             targetMessageId,
             action,
             status: "submitted",
-            provider: "muapi",
+            provider: isUsingCustomKey ? "muapi" : "openai",
             model,
             cost: effectiveCost,
             settingsSnapshot: JSON.stringify({ temperature, maxTokens, reasoning, isUsingCustomKey }),
@@ -88,7 +191,7 @@ export class GenerationService {
           targetMessageId,
           action,
           status: "submitted",
-          provider: "muapi",
+          provider: isUsingCustomKey ? "muapi" : "openai",
           model,
           cost: 0,
           settingsSnapshot: JSON.stringify({ temperature, maxTokens, reasoning, isUsingCustomKey }),
@@ -97,157 +200,44 @@ export class GenerationService {
       });
     }
 
-    const apiKey = isUsingCustomKey ? customApiKey.trim() : process.env.MU_API_KEY;
-    if (!apiKey) {
-      await this._handleFailure(generationRun.id, ledgerEntry, userId, effectiveCost, "API key configuration missing");
-      throw new Error("API key is not configured");
-    }
-
     try {
-      // 3. Submit upstream prediction request to MuAPI
-      const isVision = Boolean(imageUrl);
-      const apiUrl = isVision
-        ? "https://api.muapi.ai/api/v1/openrouter-vision"
-        : "https://api.muapi.ai/api/v1/any-llm-models";
-
-      const payload = {
-        prompt,
-        system_prompt: systemPrompt,
-        model,
-        temperature: parseFloat(temperature),
-        max_tokens: parseInt(maxTokens),
-        reasoning: Boolean(reasoning),
-      };
-
-      if (isVision) {
-        payload.images_list = [imageUrl];
-      }
-
-      let activeApiKey = apiKey;
-      let usingCustomKeyForCall = isUsingCustomKey;
-      let effectiveCharge = effectiveCost;
-
-      let response = await fetch(apiUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-api-key": activeApiKey,
-        },
-        body: JSON.stringify(payload),
-      });
-
-      // If custom key was rejected with 401/403 and platform key is available with user credits, automatically fall back
-      if (!response.ok && (response.status === 401 || response.status === 403) && usingCustomKeyForCall) {
-        const platformApiKey = process.env.MU_API_KEY;
-        if (platformApiKey && user.credits >= 2) {
-          console.warn("[CUSTOM_KEY_REJECTED] Custom key failed with 403. Automatically falling back to server MU_API_KEY and platform credits.");
-          activeApiKey = platformApiKey;
-          usingCustomKeyForCall = false;
-          effectiveCharge = 2;
-
-          // Deduct 2 site credits for fallback
-          await prisma.user.update({
-            where: { id: userId },
-            data: { credits: { decrement: 2 } },
-          });
-
-          ledgerEntry = await prisma.creditLedgerEntry.create({
-            data: {
-              userId,
-              generationRunId: generationRun.id,
-              amount: -2,
-              type: "generation_charge_fallback",
-              status: "reserved",
-              idempotencyKey: `fb_${idempotencyKey}`,
-              description: `Fallback generation charge (custom key ${response.status})`,
-            },
-          });
-
-          // Retry with platform key
-          response = await fetch(apiUrl, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-api-key": activeApiKey,
-            },
-            body: JSON.stringify(payload),
-          });
-        }
-      }
-
-      if (!response.ok) {
-        let errMessage = response.statusText;
-        try {
-          const errData = await response.json();
-          errMessage = errData.detail || errData.error?.message || errData.message || response.statusText;
-        } catch {
-          try {
-            errMessage = await response.text();
-          } catch {}
-        }
-
-        const contextHint = usingCustomKeyForCall
-          ? `Custom MuAPI Key rejected (${response.status}: ${errMessage}). Check or remove your custom API key in Navbar settings to use account credits.`
-          : `AI Provider returned error (${response.status}: ${errMessage})`;
-
-        await this._handleFailure(generationRun.id, ledgerEntry, userId, effectiveCharge, contextHint);
-        throw new Error(contextHint);
-      }
-
-      const data = await response.json();
-      const requestId = data.request_id;
-      if (!requestId) {
-        await this._handleFailure(generationRun.id, ledgerEntry, userId, effectiveCost, "No request_id returned");
-        throw new Error("Failed to initialize upstream generation task");
-      }
-
-      // Update generation run with upstream request ID
-      await prisma.generationRun.update({
-        where: { id: generationRun.id },
-        data: { requestId, status: "running" },
-      });
-
-      // 4. Bounded polling with deadline safeguard
-      let completedText = "";
-      const startTime = Date.now();
-
-      while (Date.now() - startTime < MAX_POLL_TIMEOUT_MS) {
-        await delay(POLL_INTERVAL_MS);
-
-        const checkRes = await fetch(`https://api.muapi.ai/api/v1/predictions/${requestId}/result`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            "x-api-key": activeApiKey,
-          },
+      let completedText;
+      if (isUsingCustomKey) {
+        completedText = await generateWithMuApi({
+          apiKey: customApiKey.trim(), imageUrl, prompt, systemPrompt, model,
+          temperature, maxTokens, reasoning, generationRun,
         });
-
-        if (checkRes.ok) {
-          const checkData = await checkRes.json();
-          const state = (checkData.status || checkData.state || "processing").toLowerCase();
-
-          if (state === "completed" || state === "succeeded") {
-            completedText =
-              checkData.outputs?.[0] ||
-              (typeof checkData.output === "string" ? checkData.output : "") ||
-              checkData.output?.text ||
-              checkData.output?.choices?.[0]?.message?.content ||
-              checkData.response ||
-              "";
-            break;
-          } else if (state === "failed") {
-            await this._handleFailure(generationRun.id, ledgerEntry, userId, effectiveCharge, "Upstream prediction failed");
-            throw new Error("Generation task failed upstream");
-          } else if (state === "cancelled") {
-            await this._handleFailure(generationRun.id, ledgerEntry, userId, effectiveCharge, "Generation was cancelled");
-            throw new Error("Generation was cancelled");
+        // muapi only returns finished replies, so deliver it as one chunk.
+        if (completedText) onDelta?.(completedText);
+      } else {
+        const content = [{ type: "text", text: prompt }];
+        if (imageUrl) content.push({ type: "image", image: new URL(imageUrl) });
+        try {
+          const result = streamText({
+            model: openai.chat(model),
+            system: systemPrompt,
+            messages: [{ role: "user", content }],
+            temperature: Math.min(2, Math.max(0, Number(temperature) || 1)),
+            // Credit replies are flat-priced, so cap length server-side.
+            maxOutputTokens: Math.min(1024, Math.max(64, Number(maxTokens) || 600)),
+            abortSignal: AbortSignal.timeout(MAX_POLL_TIMEOUT_MS),
+            maxRetries: 0,
+          });
+          completedText = "";
+          for await (const part of result.fullStream) {
+            if (part.type === "text-delta") {
+              const chunk = part.text ?? part.delta ?? "";
+              completedText += chunk;
+              if (chunk) onDelta?.(chunk);
+            } else if (part.type === "error") {
+              throw part.error instanceof Error ? part.error : new Error(String(part.error));
+            }
           }
+        } catch (err) {
+          console.error("[OPENAI_GENERATION_ERROR]", err?.statusCode ?? "", err?.message, err?.responseBody ?? "");
+          throw new Error("OpenAI could not complete this reply.");
         }
-      }
-
-      if (!completedText && Date.now() - startTime >= MAX_POLL_TIMEOUT_MS) {
-        await this._handleFailure(generationRun.id, ledgerEntry, userId, effectiveCharge, "Generation timed out after 60s");
-        throw new Error("Generation timed out. Credits have been refunded.");
+        if (!completedText?.trim()) throw new Error("OpenAI returned an empty reply.");
       }
 
       // 5. Successful completion: update GenerationRun and settle ledger
@@ -278,9 +268,7 @@ export class GenerationService {
         remainingCredits: isUsingCustomKey ? "∞" : updatedUser?.credits ?? 0,
       };
     } catch (err) {
-      if (err.message && !err.message.includes("Credits have been refunded")) {
-        await this._handleFailure(generationRun.id, ledgerEntry, userId, effectiveCost, err.message);
-      }
+      await this._handleFailure(generationRun.id, ledgerEntry, userId, effectiveCost, err.message);
       throw err;
     }
   }

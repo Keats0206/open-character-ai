@@ -1,5 +1,7 @@
 "use client";
 
+import { Badge } from "@astryxdesign/core/Badge";
+
 import { useEffect, useRef } from "react";
 
 // Gravity ad, shown below a character reply. Always labeled, never in the character's voice.
@@ -32,7 +34,7 @@ export default function SponsoredCard({ ad }) {
       href={ad.clickUrl}
       target="_blank"
       rel="noopener noreferrer sponsored"
-      className="self-start ml-11 max-w-[75%] flex gap-3 items-start rounded-lg border border-zinc-800 bg-zinc-900/60 px-3 py-2 text-xs text-zinc-300 hover:border-zinc-600 transition"
+      className="self-start ml-11 max-w-[75%] flex gap-3 items-start rounded-lg border border-divider bg-bg-card/60 px-3 py-2 text-xs text-secondary-text hover:border-divider transition"
     >
       {ad.brandImage ? (
         <img src={ad.brandImage} alt="" className="h-12 w-12 rounded object-cover shrink-0" />
@@ -40,13 +42,13 @@ export default function SponsoredCard({ ad }) {
         <img src={ad.favicon} alt="" className="h-4 w-4 mt-0.5 rounded shrink-0" />
       ) : null}
       <div className="min-w-0 space-y-0.5">
-        <div className="flex items-center gap-2 text-[10px] uppercase tracking-wide text-zinc-500">
-          <span>Sponsored</span>
+        <div className="flex items-center gap-2 text-[10px] uppercase tracking-wide text-secondary-text opacity-70">
+          <Badge label="Sponsored" />
           {ad.brandName && <span className="normal-case tracking-normal">· {ad.brandName}</span>}
         </div>
-        {ad.title && <div className="font-semibold text-zinc-100">{ad.title}</div>}
-        {ad.adText && <div className="text-zinc-400">{ad.adText}</div>}
-        {ad.cta && <div className="text-zinc-200 underline underline-offset-2">{ad.cta} →</div>}
+        {ad.title && <div className="font-semibold text-primary-text">{ad.title}</div>}
+        {ad.adText && <div className="text-secondary-text">{ad.adText}</div>}
+        {ad.cta && <div className="text-primary-text underline underline-offset-2">{ad.cta} →</div>}
       </div>
     </a>
   );

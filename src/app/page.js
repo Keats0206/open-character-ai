@@ -1,5 +1,12 @@
 "use client";
 
+import { Button } from "@astryxdesign/core/Button";
+import { ClickableCard } from "@astryxdesign/core/ClickableCard";
+import { Dialog } from "@astryxdesign/core/Dialog";
+import { Heading } from "@astryxdesign/core/Heading";
+import { TextArea } from "@astryxdesign/core/TextArea";
+import { TextInput } from "@astryxdesign/core/TextInput";
+
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useSession, signIn, signOut } from "next-auth/react";
@@ -254,41 +261,31 @@ export default function HomeDashboard() {
           {/* LOGO & BRAND */}
           <div className="flex items-center justify-between px-1">
             <Link href="/" className="flex items-center gap-2 group">
-              <span className="text-xl">🎭</span>
+              <span className="text-xl">R</span>
               <span className="font-extrabold text-base tracking-tight text-primary-text group-hover:text-primary transition">
-                character.ai
+                RoleLM
               </span>
             </Link>
-            <button
-              className="md:hidden text-secondary-text hover:text-primary-text p-1"
+            <Button icon={<X className="w-5 h-5" />} isIconOnly label="Close" variant="secondary" size="sm"
+              className="md:hidden"
               onClick={() => setShowSidebar(false)}
-            >
-              <X className="w-5 h-5" />
-            </button>
+            />
           </div>
 
           {/* ACTION BUTTONS: CREATE & IMPORT */}
           <div className="grid grid-cols-2 gap-2 mt-2">
-            <button
+            <Button icon={<Plus className="w-3.5 h-3.5" />} label="Create" variant="primary" size="sm"
               onClick={() => {
                 setShowSidebar(false);
                 setShowCreateModal(true);
               }}
-              className="flex items-center justify-center gap-1.5 py-2 px-3 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/25 rounded-lg font-bold text-xs transition cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Create</span>
-            </button>
-            <button
+            />
+            <Button icon={<Upload className="w-3.5 h-3.5" />} label="Import Card" variant="secondary" size="sm"
               onClick={() => {
                 setShowSidebar(false);
                 setShowImportModal(true);
               }}
-              className="flex items-center justify-center gap-1.5 py-2 px-3 bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/25 rounded-lg font-bold text-xs transition cursor-pointer"
-            >
-              <Upload className="w-3.5 h-3.5" />
-              <span>Import Card</span>
-            </button>
+            />
           </div>
 
           {/* RECENT CONVERSATIONS LIST */}
@@ -298,17 +295,18 @@ export default function HomeDashboard() {
             </span>
             {recentCharacters.length === 0 && !loading && (
               <p className="text-xs text-secondary-text px-2 py-4 italic">
-                No conversations yet. Select a character below!
+                No conversations yet. Choose a role to get started.
               </p>
             )}
             {recentCharacters.map((ch) => (
               <button
+                type="button"
                 key={ch.id}
                 onClick={() => {
                   setShowSidebar(false);
                   handleStartChat(ch.id, ch.name);
                 }}
-                className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-bg-card-hover transition text-left cursor-pointer group"
+                className="w-full flex items-center gap-3 p-2 rounded-lg text-left hover:bg-bg-card-hover transition cursor-pointer"
               >
                 <div className="h-8.5 w-8.5 rounded-full bg-bg-card border border-divider/50 flex items-center justify-center text-lg shrink-0 shadow-sm overflow-hidden relative">
                   {ch.profileUrl ||
@@ -323,9 +321,9 @@ export default function HomeDashboard() {
                   )}
                 </div>
                 <div className="overflow-hidden">
-                  <h4 className="font-semibold text-[13px] truncate text-primary-text tracking-wide group-hover:text-white transition">
+                  <Heading level={4} className="font-semibold text-[13px] truncate text-primary-text tracking-wide group-hover:text-white transition">
                     {ch.name}
-                  </h4>
+                  </Heading>
                 </div>
               </button>
             ))}
@@ -334,13 +332,10 @@ export default function HomeDashboard() {
 
         {/* BOTTOM UPGRADE CAPSULE */}
         <div className="mt-4 pt-4 border-t border-divider/50">
-          <button
+          <Button icon={<Sparkles className="w-3.5 h-3.5" />} label="View credit packs" variant="secondary" size="sm"
             onClick={() => router.push("/pricing")}
-            className="w-full mb-4 py-2.5 px-4 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 font-bold text-xs tracking-wider transition cursor-pointer active:scale-[0.98] flex items-center justify-center gap-2"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Upgrade to c.ai+</span>
-          </button>
+            className="w-full mb-4"
+          />
 
           {/* DYNAMIC USER SECTION */}
           {authStatus === "authenticated" && session?.user ? (
@@ -358,31 +353,25 @@ export default function HomeDashboard() {
                   </div>
                 )}
                 <div className="overflow-hidden">
-                  <h4 className="font-bold text-xs truncate leading-tight text-primary-text">
+                  <Heading level={4} className="font-bold text-xs truncate leading-tight text-primary-text">
                     {session.user.name || "User"}
-                  </h4>
+                  </Heading>
                   <p className="text-[10px] text-secondary-text truncate mt-0.5">
-                    Credits: {userCredits}
+                    {session.user.isApiKeyUser ? "Personal API key" : `${Math.floor(userCredits / 2)} replies left`}
                   </p>
                 </div>
               </div>
-              <button
+              <Button icon={<LogOut className="w-4 h-4" />} isIconOnly label="Logout" variant="ghost" size="sm"
                 onClick={() => signOut()}
                 type="button"
                 title="Logout"
-                className="p-1 hover:bg-bg-card-hover rounded text-secondary-text hover:text-primary-text transition cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
+              />
             </div>
           ) : (
-            <button
+            <Button icon={<LogIn className="w-4 h-4" />} label="Start free with Google" variant="primary" size="sm"
               onClick={() => signIn("google")}
-              className="w-full flex items-center justify-center gap-2 py-2.5 bg-primary hover:bg-primary-hover text-white rounded font-bold text-xs tracking-wider transition cursor-pointer shadow-md"
-            >
-              <LogIn className="w-4 h-4" />
-              <span>Sign In with Google</span>
-            </button>
+              className="w-full"
+            />
           )}
         </div>
       </aside>
@@ -392,33 +381,27 @@ export default function HomeDashboard() {
         {/* TOP BAR SEARCH HEADER */}
         <header className="flex flex-col sm:flex-row items-center justify-between p-4 sm:px-10 border-b border-divider/50 bg-bg-card/50 backdrop-blur-sm gap-4 shrink-0">
           <div className="flex items-center gap-3 w-full sm:w-auto">
-            <button
-              className="md:hidden p-2 bg-bg-card-hover hover:bg-bg-elevated rounded-lg text-secondary-text hover:text-primary-text border border-divider/50 transition shrink-0"
+            <Button icon={<Menu className="w-5 h-5" />} isIconOnly label="Menu" variant="secondary" size="sm"
+              className="md:hidden"
               onClick={() => setShowSidebar(true)}
-            >
-              <Menu className="w-5 h-5" />
-            </button>
+            />
             <div className="min-w-0">
               <span className="text-secondary-text text-[10px] sm:text-xs font-semibold hidden sm:block">
-                Welcome to Roleplay Studio,
+                Welcome to RoleLM,
               </span>
-              <h2 className="text-base sm:text-xl font-bold text-primary-text tracking-tight sm:mt-0.5 truncate max-w-[140px] sm:max-w-xs">
+              <Heading level={2} className="text-base sm:text-xl font-bold text-primary-text tracking-tight sm:mt-0.5 truncate max-w-[140px] sm:max-w-xs">
                 {session?.user?.name || "Guest"}
-              </h2>
+              </Heading>
             </div>
           </div>
 
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <div className="relative w-full sm:w-80">
-              <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none text-secondary-text">
-                <Search className="w-4 h-4" />
-              </div>
-              <input
+              <TextInput startIcon={<Search />}  label="Search roles by name or description" isLabelHidden
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search characters, tags, descriptions..."
-                className="w-full pl-10 pr-4 py-2.5 bg-bg-card border border-divider/50 rounded-full text-xs focus:outline-none focus:bg-bg-card-hover focus:border-primary/50 text-primary-text placeholder-secondary-text transition duration-150"
+                onChange={(value) => setSearchQuery(value)}
+                placeholder="Search roles by name or description"
               />
             </div>
           </div>
@@ -428,34 +411,26 @@ export default function HomeDashboard() {
         <div className="flex flex-col gap-2 w-full h-full overflow-y-auto px-4 sm:px-10 pb-20 custom-scrollbar">
           <div className="flex items-center justify-between mt-6 mb-4">
             <div>
-              <h3 className="text-base font-bold text-primary-text flex items-center gap-2">
-                <span>Explore Characters</span>
-              </h3>
+              <Heading level={3} className="text-base font-bold text-primary-text flex items-center gap-2">
+                <span>Explore roles</span>
+              </Heading>
               <p className="text-xs text-secondary-text mt-0.5">
-                Portable character cards compatible with SillyTavern V2/V3 specifications.
+                {authStatus === "authenticated" ? "Choose a role to start a conversation." : "Choose a role and sign in with Google for 25 free replies."}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <button
+              <Button icon={<Upload className="w-3.5 h-3.5" />} label="Import Card" variant="secondary" size="sm"
                 onClick={() => setShowImportModal(true)}
-                className="text-xs font-bold text-blue-400 hover:text-blue-300 transition flex items-center gap-1.5 bg-blue-500/10 hover:bg-blue-500/20 px-3.5 py-2 rounded-full border border-blue-500/25 cursor-pointer shadow-sm"
-              >
-                <Upload className="w-3.5 h-3.5" />
-                <span>Import Card</span>
-              </button>
-              <button
+              />
+              <Button icon={<Plus className="w-3.5 h-3.5" />} label="Create a role" variant="primary" size="sm"
                 onClick={() => setShowCreateModal(true)}
-                className="text-xs font-bold text-primary hover:text-primary-hover transition flex items-center gap-1.5 bg-primary/10 hover:bg-primary/20 px-3.5 py-2 rounded-full border border-primary/25 cursor-pointer shadow-sm"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Create Character</span>
-              </button>
+              />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {filteredCharacters.map((char) => (
-              <div
+              <ClickableCard label={`Chat with ${char.name}`}
                 key={char.id}
                 onClick={() => handleStartChat(char.id, char.name)}
                 className="bg-bg-card border border-divider/50 rounded-xl p-3 flex gap-3 hover:border-primary/50 hover:bg-bg-card-hover transition duration-200 cursor-pointer shadow-lg group relative"
@@ -478,16 +453,14 @@ export default function HomeDashboard() {
                 <div className="flex flex-col justify-between overflow-hidden flex-1 py-1">
                   <div>
                     <div className="flex items-center justify-between">
-                      <h4 className="font-bold text-sm text-primary-text group-hover:text-primary transition truncate">
+                      <Heading level={4} className="font-bold text-sm text-primary-text group-hover:text-primary transition truncate">
                         {char.name}
-                      </h4>
-                      <button
+                      </Heading>
+                      <Button icon={<Download className="w-3.5 h-3.5" />} isIconOnly label="Export SillyTavern Character Card (JSON)" variant="ghost" size="sm"
                         onClick={(e) => handleExportCharacter(e, char.id, char.name)}
                         title="Export SillyTavern Character Card (JSON)"
-                        className="opacity-0 group-hover:opacity-100 p-1 hover:bg-zinc-800 rounded text-zinc-400 hover:text-white transition"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                      </button>
+                        className="opacity-0 group-hover:opacity-100"
+                      />
                     </div>
                     <p className="text-[11px] text-secondary-text line-clamp-2 mt-1 leading-snug">
                       {char.description}
@@ -495,12 +468,12 @@ export default function HomeDashboard() {
                   </div>
 
                   <div className="flex items-center gap-1.5 mt-2">
-                    <span className="text-[10px] text-zinc-500 font-medium truncate">
-                      {char.scenario ? "Story Scenario active" : "Persona ready"}
+                    <span className="text-[10px] text-secondary-text opacity-70 font-medium truncate">
+                      {char.scenario ? "Includes a scene" : "Open conversation"}
                     </span>
                   </div>
                 </div>
-              </div>
+              </ClickableCard>
             ))}
           </div>
         </div>
@@ -508,21 +481,18 @@ export default function HomeDashboard() {
 
       {/* 3. IMPORT CHARACTER CARD MODAL */}
       {showImportModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
+        <Dialog isOpen={showImportModal} onOpenChange={setShowImportModal} aria-label="Import role" width={544}>
           <div className="bg-bg-card border border-divider/50 rounded-xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
             <div className="p-4 border-b border-divider/50 flex justify-between items-center bg-bg-page/40">
               <div className="flex items-center gap-2">
-                <Upload className="w-4 h-4 text-blue-400" />
-                <h3 className="font-bold text-base text-primary-text">
+                <Upload className="w-4 h-4 text-primary" />
+                <Heading level={3} className="font-bold text-base text-primary-text">
                   Import Character Card (V2/V3)
-                </h3>
+                </Heading>
               </div>
-              <button
+              <Button icon={<X className="w-4 h-4" />} isIconOnly label="Close" variant="secondary" size="sm"
                 onClick={() => setShowImportModal(false)}
-                className="p-1 hover:bg-bg-card-hover rounded text-secondary-text hover:text-primary-text transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              />
             </div>
 
             <div className="p-6 space-y-4 overflow-y-auto custom-scrollbar">
@@ -542,9 +512,9 @@ export default function HomeDashboard() {
               <button
                 type="button"
                 onClick={() => importFileRef.current?.click()}
-                className="w-full py-6 border-2 border-dashed border-divider hover:border-blue-500/60 rounded-xl flex flex-col items-center justify-center gap-2 hover:bg-blue-500/5 transition cursor-pointer"
+                className="w-full flex flex-col items-center gap-2 p-6 rounded-xl border border-dashed border-divider hover:border-primary hover:bg-bg-card-hover transition cursor-pointer"
               >
-                <Upload className="w-7 h-7 text-blue-400" />
+                <Upload className="w-7 h-7 text-primary" />
                 <span className="text-xs font-bold text-primary-text">
                   Click to choose a .json card file
                 </span>
@@ -561,51 +531,41 @@ export default function HomeDashboard() {
                 <div className="flex-grow border-t border-divider/40"></div>
               </div>
 
-              <textarea
+              <TextArea label={"Paste character card JSON e.g. {\"spec\": \"chara_card_v2\", \"data\": { ... }}"} isLabelHidden
                 value={importJsonText}
-                onChange={(e) => setImportJsonText(e.target.value)}
+                onChange={(value) => setImportJsonText(value)}
                 placeholder='Paste character card JSON e.g. {"spec": "chara_card_v2", "data": { ... }}'
                 rows={6}
-                className="w-full bg-bg-page border border-divider/50 rounded-lg p-3 text-xs font-mono text-primary-text focus:outline-none focus:border-blue-500/50 resize-none placeholder-secondary-text custom-scrollbar"
               />
 
               <div className="flex justify-end gap-3 pt-2">
-                <button
+                <Button label="Cancel" variant="secondary" size="sm"
                   type="button"
                   onClick={() => setShowImportModal(false)}
-                  className="px-4 py-2 bg-bg-page hover:bg-bg-card-hover rounded text-xs font-semibold text-secondary-text transition border border-divider/50"
-                >
-                  Cancel
-                </button>
-                <button
+                />
+                <Button label="Import & Start Story" variant="primary" size="sm"
                   type="button"
-                  disabled={isImporting || !importJsonText.trim()}
+                  isLoading={isImporting}
+                  isDisabled={isImporting || !importJsonText.trim()}
                   onClick={() => handleImportCard(importJsonText)}
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded text-xs font-bold transition flex items-center gap-2 shadow-md"
-                >
-                  {isImporting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>Import & Start Story</span>
-                </button>
+                />
               </div>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
 
       {/* 4. CREATE CHARACTER MODAL */}
       {showCreateModal && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
+        <Dialog isOpen={showCreateModal} onOpenChange={setShowCreateModal} aria-label="Create a role" width={544}>
           <div className="bg-bg-card border border-divider/50 rounded-xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
             <div className="p-4 border-b border-divider/50 flex justify-between items-center bg-bg-page/40">
-              <h3 className="font-bold text-base text-primary-text">
-                Create AI Companion Persona
-              </h3>
-              <button
+              <Heading level={3} className="font-bold text-base text-primary-text">
+                Create a role
+              </Heading>
+              <Button icon={<X className="w-4 h-4" />} isIconOnly label="Close" variant="secondary" size="sm"
                 onClick={() => setShowCreateModal(false)}
-                className="p-1 hover:bg-bg-card-hover rounded text-secondary-text hover:text-primary-text transition"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              />
             </div>
 
             <form
@@ -614,182 +574,136 @@ export default function HomeDashboard() {
             >
               <div className="grid grid-cols-4 gap-3">
                 <div className="col-span-3 space-y-1.5">
-                  <label className="text-[10px] font-bold text-secondary-text uppercase tracking-wider">
-                    Name
-                  </label>
-                  <input
-                    required
+                  <TextInput label="Name"
+                    isRequired
                     value={newChar.name}
-                    onChange={(e) =>
-                      setNewChar({ ...newChar, name: e.target.value })
-                    }
+                    onChange={(value) =>
+                      setNewChar({ ...newChar, name: value })}
                     type="text"
-                    className="w-full bg-bg-page border border-divider/50 rounded p-2.5 text-sm text-primary-text focus:outline-none focus:border-primary/50 transition placeholder-secondary-text"
+
                     placeholder="e.g. Jax"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-[10px] font-bold text-secondary-text uppercase tracking-wider">
-                    Emoji
-                  </label>
-                  <input
-                    required
+                  <TextInput label="Emoji"
+                    isRequired
                     value={newChar.avatar}
-                    onChange={(e) =>
-                      setNewChar({ ...newChar, avatar: e.target.value })
-                    }
+                    onChange={(value) =>
+                      setNewChar({ ...newChar, avatar: value })}
                     type="text"
-                    className="w-full bg-bg-page border border-divider/50 rounded p-2.5 text-sm text-primary-text focus:outline-none focus:border-primary/50 transition placeholder-secondary-text"
+
                     placeholder="🤖"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-secondary-text uppercase tracking-wider">
-                  Image URL (Optional)
-                </label>
-                <input
+                <TextInput label="Image URL (Optional)"
                   value={newChar.profile_url}
-                  onChange={(e) =>
-                    setNewChar({ ...newChar, profile_url: e.target.value })
-                  }
+                  onChange={(value) =>
+                    setNewChar({ ...newChar, profile_url: value })}
                   type="text"
-                  className="w-full bg-bg-page border border-divider/50 rounded p-2.5 text-sm text-primary-text focus:outline-none focus:border-primary/50 transition placeholder-secondary-text"
+
                   placeholder="https://example.com/image.png"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-secondary-text uppercase tracking-wider">
-                  Short Description
-                </label>
-                <input
-                  required
+                <TextInput label="Short Description"
+                  isRequired
                   value={newChar.description}
-                  onChange={(e) =>
-                    setNewChar({ ...newChar, description: e.target.value })
-                  }
+                  onChange={(value) =>
+                    setNewChar({ ...newChar, description: value })}
                   type="text"
-                  className="w-full bg-bg-page border border-divider/50 rounded p-2.5 text-sm text-primary-text focus:outline-none focus:border-primary/50 transition placeholder-secondary-text"
-                  placeholder="A brief tagline shown in character lists."
+
+                  placeholder="A brief tagline shown in the role library."
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-secondary-text uppercase tracking-wider">
-                  Personality Traits
-                </label>
-                <input
-                  required
+                <TextInput label="Personality Traits"
+                  isRequired
                   value={newChar.personality}
-                  onChange={(e) =>
-                    setNewChar({ ...newChar, personality: e.target.value })
-                  }
+                  onChange={(value) =>
+                    setNewChar({ ...newChar, personality: value })}
                   type="text"
-                  className="w-full bg-bg-page border border-divider/50 rounded p-2.5 text-sm text-primary-text focus:outline-none focus:border-primary/50 transition placeholder-secondary-text"
+
                   placeholder="e.g. Curious, philosophical, witty, protective."
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-secondary-text uppercase tracking-wider">
-                  Roleplay Scenario / Setting (Optional)
-                </label>
-                <input
+                <TextInput label="Roleplay Scenario / Setting (Optional)"
                   value={newChar.scenario}
-                  onChange={(e) =>
-                    setNewChar({ ...newChar, scenario: e.target.value })
-                  }
+                  onChange={(value) =>
+                    setNewChar({ ...newChar, scenario: value })}
                   type="text"
-                  className="w-full bg-bg-page border border-divider/50 rounded p-2.5 text-sm text-primary-text focus:outline-none focus:border-primary/50 transition placeholder-secondary-text"
+
                   placeholder="e.g. Trapped on a space station, exploring ancient ruins..."
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-secondary-text uppercase tracking-wider">
-                  Opening Greeting
-                </label>
-                <textarea
-                  required
+                <TextArea label="Opening Greeting"
+                  isRequired
                   value={newChar.greeting}
-                  onChange={(e) =>
-                    setNewChar({ ...newChar, greeting: e.target.value })
-                  }
-                  className="w-full bg-bg-page border border-divider/50 rounded p-3 text-sm text-primary-text focus:outline-none focus:border-primary/50 transition h-20 resize-none placeholder-secondary-text"
+                  onChange={(value) =>
+                    setNewChar({ ...newChar, greeting: value })}
+
                   placeholder="The very first message they send when someone starts a chat."
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-secondary-text uppercase tracking-wider">
-                  Alternate Greetings (Optional, one per line)
-                </label>
-                <textarea
+                <TextArea label="Alternate Greetings (Optional, one per line)"
                   value={newChar.alternateGreetings}
-                  onChange={(e) =>
-                    setNewChar({ ...newChar, alternateGreetings: e.target.value })
-                  }
-                  className="w-full bg-bg-page border border-divider/50 rounded p-3 text-sm text-primary-text focus:outline-none focus:border-primary/50 transition h-20 resize-none placeholder-secondary-text"
+                  onChange={(value) =>
+                    setNewChar({ ...newChar, alternateGreetings: value })}
+
                   placeholder="Alternate start greetings for new stories..."
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-secondary-text uppercase tracking-wider">
-                  Example Dialogue (Optional)
-                </label>
-                <textarea
+                <TextArea label="Example Dialogue (Optional)"
                   value={newChar.exampleDialogue}
-                  onChange={(e) =>
-                    setNewChar({ ...newChar, exampleDialogue: e.target.value })
-                  }
-                  className="w-full bg-bg-page border border-divider/50 rounded p-3 text-sm text-primary-text focus:outline-none focus:border-primary/50 transition h-20 resize-none placeholder-secondary-text"
+                  onChange={(value) =>
+                    setNewChar({ ...newChar, exampleDialogue: value })}
+
                   placeholder="<START>&#10;{{user}}: Hello!&#10;{{char}}: *smiles warmly* Good to meet you."
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-secondary-text uppercase tracking-wider">
-                  System Prompt (AI Directives)
-                </label>
-                <textarea
-                  required
+                <TextArea label="System Prompt (AI Directives)"
+                  isRequired
                   value={newChar.systemPrompt}
-                  onChange={(e) =>
-                    setNewChar({ ...newChar, systemPrompt: e.target.value })
-                  }
-                  className="w-full bg-bg-page border border-divider/50 rounded p-3 text-sm text-primary-text focus:outline-none focus:border-primary/50 transition h-28 resize-none placeholder-secondary-text"
+                  onChange={(value) =>
+                    setNewChar({ ...newChar, systemPrompt: value })}
+
                   placeholder="You are [Name]. Stay in character. Speak in first person..."
                 />
               </div>
 
               <div className="pt-2 flex justify-end gap-3">
-                <button
+                <Button label="Cancel" variant="secondary" size="sm"
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="px-4 py-2 bg-bg-page hover:bg-bg-card-hover rounded text-xs font-semibold text-secondary-text transition border border-divider/50"
-                >
-                  Cancel
-                </button>
-                <button
+                />
+                <Button label="Save role" variant="primary" size="sm"
                   type="submit"
-                  disabled={isCreating}
-                  className="px-5 py-2 bg-primary hover:bg-primary-hover text-white rounded text-xs font-bold transition flex items-center gap-2 shadow-md cursor-pointer"
-                >
-                  {isCreating && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
-                  <span>Forge Character</span>
-                </button>
+                  isLoading={isCreating}
+                  isDisabled={isCreating}
+                />
               </div>
             </form>
           </div>
-        </div>
+        </Dialog>
       )}
 
       {/* 5. PREMIUM PAYMENT / UPGRADE MODAL */}
       {showUpgradeModal && (
-        <div className="fixed inset-0 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fadeIn select-none">
+        <Dialog isOpen={showUpgradeModal} onOpenChange={setShowUpgradeModal} aria-label="Credit packs" width={544}>
           <div className="bg-bg-card border border-divider/55 rounded-xl w-full max-w-md overflow-hidden shadow-2xl relative">
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500" />
             <div className="p-6 pt-8 text-center">
@@ -797,31 +711,27 @@ export default function HomeDashboard() {
                 👑
               </div>
               <span className="px-3.5 py-1 text-[10px] uppercase font-black tracking-widest text-amber-500 bg-amber-950/30 rounded-full border border-amber-800/40 shadow-inner">
-                c.ai+ Premium Tier
+                RoleLM credits
               </span>
-              <h3 className="font-black text-2xl mt-4 mb-2 text-primary-text tracking-tight">
-                Upgrade to character.ai+
-              </h3>
+              <Heading level={3} className="font-black text-2xl mt-4 mb-2 text-primary-text tracking-tight">
+                Add more replies
+              </Heading>
               <p className="text-xs text-secondary-text max-w-sm mx-auto leading-relaxed mb-6 font-semibold">
-                Gain instant access to unlimited thinking engine telemetry, zero-wait premium response models (GPT-4o, DeepSeek R1), and flexible credit packs.
+                Choose a one-time credit pack to continue your conversations.
               </p>
               <div className="flex gap-3">
-                <button
+                <Button label="Go Back" variant="secondary" size="sm"
                   onClick={() => setShowUpgradeModal(false)}
-                  className="flex-1 py-3 bg-bg-page hover:bg-bg-card-hover text-secondary-text hover:text-primary-text rounded font-bold text-xs uppercase tracking-wider transition border border-divider/50 cursor-pointer"
-                >
-                  Go Back
-                </button>
-                <button
+                  className="flex-1"
+                />
+                <Button label="View Credit Packs" variant="primary" size="sm"
                   onClick={executeUpgrade}
-                  className="flex-1 py-3 bg-gradient-to-r from-amber-500 via-orange-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-black font-extrabold text-xs uppercase tracking-wider transition cursor-pointer shadow-lg active:scale-95"
-                >
-                  View Credit Packs
-                </button>
+                  className="flex-1"
+                />
               </div>
             </div>
           </div>
-        </div>
+        </Dialog>
       )}
     </div>
   );

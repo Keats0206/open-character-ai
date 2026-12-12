@@ -1,20 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { SessionProvider } from "next-auth/react";
-import { useEffect } from "react";
-import config from "@/lib/config";
+import { Theme } from "@astryxdesign/core/theme";
+import { LinkProvider } from "@astryxdesign/core/Link";
+import { neutralTheme } from "@astryxdesign/theme-neutral/built";
 
 export function Providers({ children }) {
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const theme = config?.theme || "slate-indigo";
-      document.documentElement.setAttribute("data-theme", theme);
-    }
-  }, []);
-
   return (
     <SessionProvider>
-      {children}
+      <Theme theme={neutralTheme} mode="dark">
+        <LinkProvider component={Link}>{children}</LinkProvider>
+      </Theme>
     </SessionProvider>
   );
 }

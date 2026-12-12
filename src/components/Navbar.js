@@ -1,12 +1,15 @@
 "use client";
 
+import { Button } from "@astryxdesign/core/Button";
+import { Dialog } from "@astryxdesign/core/Dialog";
+import { TextInput } from "@astryxdesign/core/TextInput";
+
 import Link from "next/link";
 import { useSession, signOut, signIn } from "next-auth/react";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { IoClose, IoMenu } from "react-icons/io5";
 import { FiMoon, FiSun, FiLogOut, FiDollarSign, FiPlus, FiUser, FiKey, FiCheck, FiX, FiTrash2 } from "react-icons/fi";
-import { SiVercel } from "react-icons/si";
 import config from "@/lib/config";
 import toast from "react-hot-toast";
 
@@ -19,7 +22,7 @@ export default function Navbar() {
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [savingKey, setSavingKey] = useState(false);
 
-  const appName = config?.appName || "AI SaaS";
+  const appName = config?.appName || "RoleLM";
   const logoLetter = appName.trim().charAt(0).toUpperCase();
 
   const isApiKeyActive = Boolean(session?.user?.customApiKey);
@@ -29,20 +32,10 @@ export default function Navbar() {
     setIsApiKeyModalOpen(true);
   };
 
-  const appMatch = pathname ? pathname.match(/^\/app\/([^\/]+)/) : null;
-  const currentAppId = appMatch ? appMatch[1] : null;
-
-  const navLinks = currentAppId
-    ? [
-        { name: "Workspace", path: `/app/${currentAppId}` },
-        { name: "Gallery", path: `/app/${currentAppId}/gallery` },
-        { name: "Pricing", path: `/app/${currentAppId}/pricing` },
-      ]
-    : [
-        { name: "Workspace", path: "/" },
-        { name: "Gallery", path: "/gallery" },
-        { name: "Pricing", path: "/pricing" },
-      ];
+  const navLinks = [
+    { name: "Explore roles", path: "/" },
+    { name: "Credit packs", path: "/pricing" },
+  ];
 
   const handleSaveApiKey = async (e) => {
     e.preventDefault();
@@ -107,7 +100,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full glass-panel border-b border-divider/50 shadow-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        
+
         {/* Logo and Brand Title */}
         <Link href="/" className="flex items-center gap-2 transition-transform hover:scale-[1.02] active:scale-95">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white font-extrabold text-lg shadow-md shadow-primary/30">
@@ -141,30 +134,11 @@ export default function Navbar() {
 
         {/* Desktop Actions Section */}
         <div className="hidden md:flex items-center gap-3">
-          
-          {/* Vercel Deploy Button */}
-          <a
-            href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSamurAIGPT%2Fcommon-saas-template"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 rounded-full border border-divider px-4 py-1.5 text-xs font-bold text-secondary-text hover:text-primary-text hover:bg-bg-card transition-colors shadow-sm"
-          >
-            <SiVercel className="text-xs text-white" />
-            <span>Deploy</span>
-          </a>
 
           {/* Add/Manage API Key - Directly visible in Navbar */}
-          <button
+          <Button icon={<FiKey className={isApiKeyActive ? "text-amber-400" : "text-secondary-text"} />} label={isApiKeyActive ? "Custom API Key" : "Add API Key"} variant={isApiKeyActive ? "secondary" : "ghost"} size="sm"
             onClick={handleOpenApiKeyModal}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer ${
-              isApiKeyActive
-                ? "bg-amber-500/10 border-amber-500/30 text-amber-400 hover:bg-amber-500/20"
-                : "bg-bg-page/50 border-divider text-secondary-text hover:text-white hover:border-primary/40"
-            }`}
-          >
-            <FiKey className={isApiKeyActive ? "text-amber-400" : "text-secondary-text"} />
-            <span>{isApiKeyActive ? "Custom API Key" : "Add API Key"}</span>
-          </button>
+          />
 
           {status === "authenticated" ? (
             <div className="flex items-center">
@@ -186,21 +160,15 @@ export default function Navbar() {
 
               {/* Profile Menu Toggle */}
               <div className="relative">
-                <button
+                <Button variant="ghost" size="sm" isIconOnly label="Account menu"
                   onClick={() => setIsProfileOpen(!isProfileOpen)}
                   onBlur={() => setTimeout(() => setIsProfileOpen(false), 200)}
-                  className="h-9 w-9 flex items-center justify-center border-y border-r border-divider rounded-r bg-bg-page/30 hover:bg-bg-page transition-colors cursor-pointer"
-                >
-                  {session.user.image ? (
-                    <img
-                      src={session.user.image}
-                      alt="Profile"
-                      className="h-6 w-6 rounded-full object-cover"
-                    />
+                  icon={session.user.image ? (
+                    <img src={session.user.image} alt="" className="h-6 w-6 rounded-full object-cover" />
                   ) : (
-                    <FiUser className="text-secondary-text" size={16} />
+                    <FiUser size={16} />
                   )}
-                </button>
+                />
 
                 {/* Profile Dropdown */}
                 {isProfileOpen && (
@@ -208,20 +176,14 @@ export default function Navbar() {
                     <div className="px-3 py-2 text-xs text-secondary-text border-b border-divider/50 mb-1 truncate">
                       {session.user.email}
                     </div>
-                    <button
+                    <Button icon={<FiKey size={14} className="text-amber-400" />} label={isApiKeyActive ? "Manage API Key" : "Add API Key"} variant="primary" size="sm"
                       onClick={handleOpenApiKeyModal}
-                      className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-xs font-semibold text-primary-text hover:bg-primary/10 transition-colors"
-                    >
-                      <FiKey size={14} className="text-amber-400" />
-                      <span>{isApiKeyActive ? "Manage API Key" : "Add API Key"}</span>
-                    </button>
-                    <button
+                      className="w-full"
+                    />
+                    <Button icon={<FiLogOut size={14} />} label="Sign Out" variant="secondary" size="sm"
                       onClick={() => signOut({ callbackUrl: "/login" })}
-                      className="flex w-full items-center gap-2 rounded px-3 py-2 text-left text-xs font-semibold text-red-500 hover:bg-red-500/10 transition-colors"
-                    >
-                      <FiLogOut size={14} />
-                      <span>Sign Out</span>
-                    </button>
+                      className="w-full"
+                    />
                   </div>
                 )}
               </div>
@@ -244,14 +206,12 @@ export default function Navbar() {
               {isApiKeyActive ? "∞ Key" : session.user.credits !== undefined ? session.user.credits : 0}
             </div>
           )}
-          
-          <button
+
+          <Button icon={isOpen ? <IoClose size={20} /> : <IoMenu size={20} />} isIconOnly label="Toggle Menu" variant="secondary" size="sm"
             onClick={() => setIsOpen(!isOpen)}
-            className="hover:bg-bg-card p-2 rounded cursor-pointer transition-colors text-primary-text border border-divider/50"
-            aria-label="Toggle Menu"
-          >
-            {isOpen ? <IoClose size={20} /> : <IoMenu size={20} />}
-          </button>
+
+           
+          />
         </div>
       </div>
 
@@ -273,43 +233,24 @@ export default function Navbar() {
               </Link>
             ))}
 
-            <button
+            <Button icon={<FiKey />} label={isApiKeyActive ? "Manage Custom API Key" : "Add API Key"} variant="secondary" size="sm"
               onClick={() => {
                 setIsOpen(false);
                 setIsApiKeyModalOpen(true);
               }}
-              className="flex w-full items-center justify-between rounded border border-amber-500/30 bg-amber-500/10 px-3 py-2.5 text-xs font-bold text-amber-400"
-            >
-              <div className="flex items-center gap-2">
-                <FiKey />
-                <span>{isApiKeyActive ? "Manage Custom API Key" : "Add API Key"}</span>
-              </div>
-            </button>
+              className="w-full"
+            />
 
             <div className="h-px bg-divider/50 my-2" />
 
-            {/* Vercel Deploy in Mobile menu */}
-            <a
-              href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FSamurAIGPT%2Fcommon-saas-template"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex w-full items-center justify-center gap-2 rounded-full border border-divider py-3 text-xs font-bold text-secondary-text hover:text-primary-text hover:bg-bg-card transition-all"
-            >
-              <SiVercel className="text-xs text-white" />
-              <span>Clone & Deploy Template</span>
-            </a>
-
             {status === "authenticated" ? (
-              <button
+              <Button icon={<FiLogOut size={16} />} label="Sign Out" variant="secondary" size="sm"
                 onClick={() => {
                   setIsOpen(false);
                   signOut({ callbackUrl: "/login" });
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded bg-red-500/10 text-red-500 py-3 text-sm font-bold hover:bg-red-500/20 transition-all border border-red-500/20 mt-2"
-              >
-                <FiLogOut size={16} />
-                <span>Sign Out</span>
-              </button>
+                className="w-full mt-2"
+              />
             ) : (
               <Link
                 href="/login"
@@ -325,73 +266,55 @@ export default function Navbar() {
 
       {/* API Key Modal */}
       {isApiKeyModalOpen && (
-        <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <Dialog isOpen={isApiKeyModalOpen} onOpenChange={setIsApiKeyModalOpen} aria-label="Personal API key" width={544}>
           <div className="bg-bg-card border border-divider w-full max-w-md rounded-xl p-6 space-y-5 shadow-2xl animate-scale-up">
             <div className="flex items-center justify-between border-b border-divider/60 pb-3">
               <div className="flex items-center gap-2 text-amber-400 font-black text-sm uppercase">
                 <FiKey className="text-base" />
                 <span>Custom API Key Settings</span>
               </div>
-              <button
+              <Button icon={<FiX size={18} />} isIconOnly label="Close" variant="secondary" size="sm"
                 onClick={() => setIsApiKeyModalOpen(false)}
-                className="text-secondary-text hover:text-white transition-colors cursor-pointer"
-              >
-                <FiX size={18} />
-              </button>
+              />
             </div>
 
             <p className="text-xs text-secondary-text leading-relaxed">
-              Use your own <strong>MuAPI Key</strong> to generate AI creations directly without consuming or purchasing website credits.
+              Use your own <strong>MuAPI Key</strong> to chat with roles using your own balance.
             </p>
 
             <form onSubmit={handleSaveApiKey} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="block text-[11px] uppercase font-bold text-secondary-text tracking-wider">
-                  MuAPI Secret Key
-                </label>
-                <input
+                <TextInput label="MuAPI Secret Key"
                   type="password"
                   value={apiKeyInput}
-                  onChange={(e) => setApiKeyInput(e.target.value)}
+                  onChange={(value) => setApiKeyInput(value)}
                   placeholder="mu_..."
-                  className="w-full bg-bg-page border border-divider rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-secondary-text/50 focus:outline-none focus:border-amber-400 transition-colors"
                 />
               </div>
 
               <div className="flex items-center justify-between gap-3 pt-2">
                 {isApiKeyActive && status === "authenticated" && (
-                  <button
+                  <Button icon={<FiTrash2 />} label="Remove Key" variant="secondary" size="sm"
                     type="button"
                     onClick={handleRemoveApiKey}
-                    disabled={savingKey}
-                    className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 text-xs font-bold border border-red-500/20 transition-all cursor-pointer"
-                  >
-                    <FiTrash2 />
-                    <span>Remove Key</span>
-                  </button>
+                    isDisabled={savingKey}
+                  />
                 )}
 
                 <div className="flex items-center gap-2 ml-auto">
-                  <button
+                  <Button label="Cancel" variant="secondary" size="sm"
                     type="button"
                     onClick={() => setIsApiKeyModalOpen(false)}
-                    className="px-4 py-2 rounded-lg bg-bg-page border border-divider text-xs font-semibold text-secondary-text hover:text-white cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
+                  />
+                  <Button icon={<FiCheck />} label={savingKey ? "Processing..." : status === "authenticated" ? "Save Key" : "Sign In with API Key"} variant="secondary" size="sm"
                     type="submit"
-                    disabled={savingKey || !apiKeyInput.trim()}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-neutral-950 text-xs font-bold transition-all disabled:opacity-50 cursor-pointer shadow-md shadow-amber-500/20"
-                  >
-                    <FiCheck />
-                    <span>{savingKey ? "Processing..." : status === "authenticated" ? "Save Key" : "Sign In with API Key"}</span>
-                  </button>
+                    isDisabled={savingKey || !apiKeyInput.trim()}
+                  />
                 </div>
               </div>
             </form>
           </div>
-        </div>
+        </Dialog>
       )}
     </header>
   );

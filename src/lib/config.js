@@ -1,5 +1,5 @@
 const config = {
-  appName: "Open Character AI",
+  appName: "RoleLM",
   theme: "slate-indigo",
   auth: {
     google: {

@@ -32,7 +32,7 @@ export async function POST(req) {
             currency: "usd",
             product_data: {
               name: `${creditsToadd} Premium Credits`,
-              description: `Add ${creditsToadd} credits to your character.ai+ account.`,
+              description: `Add ${creditsToadd} credits to your RoleLM account.`,
             },
             unit_amount: amount * 100, // Stripe expects amounts in cents
           },

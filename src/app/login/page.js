@@ -1,9 +1,14 @@
 "use client";
 
+import { Button } from "@astryxdesign/core/Button";
+import { Card } from "@astryxdesign/core/Card";
+import { Heading } from "@astryxdesign/core/Heading";
+import { TextInput } from "@astryxdesign/core/TextInput";
+
 import { signIn, useSession } from "next-auth/react";
 import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { FaGoogle, FaKey, FaInfoCircle, FaArrowRight } from "react-icons/fa";
+import { FaGoogle, FaKey, FaArrowRight } from "react-icons/fa";
 import toast, { Toaster } from "react-hot-toast";
 
 function LoginContent() {
@@ -59,58 +64,41 @@ function LoginContent() {
   return (
     <div className="min-h-dvh flex items-center justify-center bg-bg-page px-6 text-primary-text select-none">
       <Toaster position="top-right" />
-      <div className="relative bg-bg-card border border-divider w-full max-w-md rounded-xl p-8 space-y-6 shadow-2xl animate-scale-up">
+      <Card className="relative bg-bg-card border border-divider w-full max-w-md rounded-xl p-8 space-y-6 shadow-2xl animate-scale-up">
         <div className="flex flex-col items-center text-center space-y-3">
           <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center text-2xl text-primary font-black shadow-md shadow-primary/15">
-            🤖
+            R
           </div>
-          <h2 className="text-2xl font-black uppercase tracking-tight">Sign In to Character AI</h2>
+          <Heading level={2} className="text-2xl font-black tracking-tight">Sign in to RoleLM</Heading>
           <p className="text-xs font-semibold text-secondary-text leading-relaxed px-2">
-            Choose your preferred sign-in method: Google Account or custom MuAPI Key.
+            Start with 25 free replies when you join with Google. Use them across as many roles as you like.
           </p>
         </div>
 
         {/* Auth Method Selector Tabs */}
         <div className="flex bg-bg-page p-1 rounded-lg border border-divider/60">
-          <button
+          <Button icon={<FaGoogle className="text-red-400" />} label="Google Account" variant={activeTab === "google" ? "secondary" : "ghost"} size="sm"
             type="button"
             onClick={() => setActiveTab("google")}
-            className={`flex-1 py-2 rounded-md text-xs font-bold transition-all flex items-center justify-center gap-2 ${
-              activeTab === "google"
-                ? "bg-bg-card text-white shadow-sm border border-divider/40"
-                : "text-secondary-text hover:text-white"
-            }`}
-          >
-            <FaGoogle className="text-red-400" />
-            <span>Google Account</span>
-          </button>
+            className="flex-1"
+          />
 
-          <button
+          <Button icon={<FaKey className="text-amber-400" />} label="Use API Key" variant={activeTab === "apikey" ? "secondary" : "ghost"} size="sm"
             type="button"
             onClick={() => setActiveTab("apikey")}
-            className={`flex-1 py-2 rounded-md text-xs font-bold transition-all flex items-center justify-center gap-2 ${
-              activeTab === "apikey"
-                ? "bg-bg-card text-white shadow-sm border border-divider/40"
-                : "text-secondary-text hover:text-white"
-            }`}
-          >
-            <FaKey className="text-amber-400" />
-            <span>Use API Key</span>
-          </button>
+            className="flex-1"
+          />
         </div>
 
         {/* Tab Content */}
         {activeTab === "google" ? (
           <div className="space-y-4 pt-2">
-            <button
+            <Button icon={<FaGoogle className="text-sm text-red-500" />} label="Continue with Google" variant="primary" size="sm"
               onClick={() => signIn("google", { callbackUrl: next })}
-              className="w-full py-3.5 bg-white text-neutral-900 rounded-full text-xs font-bold flex items-center justify-center gap-3 hover:opacity-90 transition-all shadow-md active:scale-[0.98] cursor-pointer"
-            >
-              <FaGoogle className="text-sm text-red-500" />
-              <span>Continue with Google</span>
-            </button>
+              className="w-full"
+            />
             <p className="text-[11px] text-center text-secondary-text">
-              Uses system credit balance. Ideal for credit pack purchases.
+              No payment details needed. Your conversations are saved to your account.
             </p>
           </div>
         ) : (
@@ -120,12 +108,11 @@ function LoginContent() {
                 MuAPI Key
               </label>
               <div className="relative">
-                <input
+                <TextInput label="Enter your mu_... key" isLabelHidden
                   type="password"
                   value={apiKeyInput}
-                  onChange={(e) => setApiKeyInput(e.target.value)}
+                  onChange={(value) => setApiKeyInput(value)}
                   placeholder="Enter your mu_... key"
-                  className="w-full bg-bg-page border border-divider rounded-lg px-3.5 py-2.5 text-xs text-white placeholder-secondary-text/50 focus:outline-none focus:border-primary transition-colors"
                 />
               </div>
               <div className="flex justify-end">
@@ -140,14 +127,13 @@ function LoginContent() {
               </div>
             </div>
 
-            <button
+            <Button label={isSubmitting ? "Authenticating..." : "Sign In with API Key"} variant="primary" size="sm"
               type="submit"
-              disabled={isSubmitting || !apiKeyInput.trim()}
-              className="w-full py-3 bg-primary hover:bg-primary/90 text-white rounded-full text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <span>{isSubmitting ? "Authenticating..." : "Sign In with API Key"}</span>
-              <FaArrowRight className="text-xs" />
-            </button>
+              isLoading={isSubmitting}
+              isDisabled={isSubmitting || !apiKeyInput.trim()}
+              endContent={<FaArrowRight className="text-xs" />}
+              className="w-full"
+            />
 
             <p className="text-[11px] text-center text-amber-400/90 font-medium">
               ⚡ Chat with AI characters using your API key. 0 website credits required!
@@ -155,13 +141,8 @@ function LoginContent() {
           </form>
         )}
 
-        <div className="flex items-start gap-2.5 bg-primary/5 border border-primary/10 p-3.5 rounded text-[11px] leading-relaxed text-secondary-text">
-          <FaInfoCircle className="text-primary text-xs shrink-0 mt-0.5" />
-          <span>
-            By signing in, you agree to our Terms of Service. API keys are kept secure and encrypted for generation calls.
-          </span>
-        </div>
-      </div>
+
+      </Card>
     </div>
   );
 }

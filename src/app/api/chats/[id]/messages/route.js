@@ -116,8 +116,17 @@ export async function POST(req, { params }) {
       chat.scenarioOverride = scenarioOverride;
     }
 
+    // Check custom API key if present
+    const headerApiKey = req.headers.get("x-custom-api-key");
+    const customApiKey = headerApiKey || body.customApiKey || user.customApiKey || null;
+    const isUsingCustomKey = Boolean(customApiKey && customApiKey.trim().length > 0);
+    const cost = isUsingCustomKey ? 0 : 2;
+    if (cost > 0 && user.credits < cost) {
+      return NextResponse.json({ error: "You’ve used your replies. Your conversation is saved." }, { status: 402 });
+    }
+
     // Persist chat generation settings
-    const settingsObj = { model, temperature, maxTokens, reasoning };
+    const settingsObj = { model: isUsingCustomKey ? model : "gpt-4o-mini", temperature, maxTokens, reasoning: isUsingCustomKey && reasoning };
     await prisma.chat.update({
       where: { id },
       data: {
@@ -125,12 +134,6 @@ export async function POST(req, { params }) {
         updatedAt: new Date(),
       },
     });
-
-    // Check custom API key if present
-    const headerApiKey = req.headers.get("x-custom-api-key");
-    const customApiKey = headerApiKey || body.customApiKey || user.customApiKey || null;
-    const isUsingCustomKey = Boolean(customApiKey && customApiKey.trim().length > 0);
-    const cost = isUsingCustomKey ? 0 : 2;
 
     let userMessage = null;
 
@@ -211,126 +214,158 @@ export async function POST(req, { params }) {
       ? fetchChatAd(req, body, previousMessages.slice(-4))
       : Promise.resolve(null);
 
-    // Execute generation via durable GenerationService
-    const generationResult = await GenerationService.run({
-      chatId: id,
-      userId: user.id,
-      action,
-      targetMessageId,
-      model,
-      temperature,
-      maxTokens,
-      reasoning,
-      systemPrompt,
-      prompt: inputPrompt,
-      imageUrl: action === "generate" ? imageUrl : null,
-      cost,
-      customApiKey,
+    // Stream the reply as newline-delimited JSON events:
+    // start -> delta (repeated) -> done | error. Saving and billing happen after the last delta.
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        const send = (event) => {
+          try {
+            controller.enqueue(encoder.encode(JSON.stringify(event) + "\n"));
+          } catch {
+            // Client went away; keep going so the reply is still saved.
+          }
+        };
+        try {
+          send({ type: "start", userMessage });
+          const generationResult = await GenerationService.run({
+            onDelta: (text) => send({ type: "delta", text }),
+            chatId: id,
+            userId: user.id,
+            action,
+            targetMessageId,
+            model,
+            temperature,
+            maxTokens,
+            reasoning,
+            systemPrompt,
+            prompt: inputPrompt,
+            imageUrl: action === "generate" ? imageUrl : null,
+            cost,
+            customApiKey,
+          });
+
+          let assistantMessage = null;
+
+          if (action === "swipe" && targetMessageId) {
+            // Add a new swipe alternative to existing assistant message
+            const existingMessage = await prisma.message.findUnique({
+              where: { id: targetMessageId },
+              include: { swipes: true },
+            });
+
+            if (!existingMessage) {
+              throw Object.assign(new Error("Target message for swipe not found"), { statusCode: 404 });
+            }
+
+            const nextIndex = existingMessage.swipes.length;
+            // Mark earlier swipes as unselected
+            await prisma.messageSwipe.updateMany({
+              where: { messageId: targetMessageId },
+              data: { selected: false },
+            });
+
+            const newSwipe = await prisma.messageSwipe.create({
+              data: {
+                messageId: targetMessageId,
+                index: nextIndex,
+                content: generationResult.text,
+                generationRunId: generationResult.generationRunId,
+                selected: true,
+              },
+            });
+
+            // Update message content to match newly selected swipe
+            assistantMessage = await prisma.message.update({
+              where: { id: targetMessageId },
+              data: {
+                content: generationResult.text,
+                editedAt: new Date(),
+              },
+              include: {
+                swipes: { orderBy: { index: "asc" } },
+              },
+            });
+          } else if (action === "regenerate") {
+            // Find the latest assistant message
+            const lastAssistantMessage = [...previousMessages].reverse().find((m) => m.role === "assistant");
+            if (lastAssistantMessage) {
+              const existingSwipes = await prisma.messageSwipe.findMany({
+                where: { messageId: lastAssistantMessage.id },
+              });
+
+              await prisma.messageSwipe.updateMany({
+                where: { messageId: lastAssistantMessage.id },
+                data: { selected: false },
+              });
+
+              await prisma.messageSwipe.create({
+                data: {
+                  messageId: lastAssistantMessage.id,
+                  index: existingSwipes.length,
+                  content: generationResult.text,
+                  generationRunId: generationResult.generationRunId,
+                  selected: true,
+                },
+              });
+
+              assistantMessage = await prisma.message.update({
+                where: { id: lastAssistantMessage.id },
+                data: {
+                  content: generationResult.text,
+                  editedAt: new Date(),
+                },
+                include: {
+                  swipes: { orderBy: { index: "asc" } },
+                },
+              });
+            }
+          } else {
+            // Normal generate or continue: create new assistant message
+            assistantMessage = await prisma.message.create({
+              data: {
+                chatId: id,
+                role: "assistant",
+                speaker: chat.character.name,
+                content: generationResult.text,
+                swipes: {
+                  create: {
+                    index: 0,
+                    content: generationResult.text,
+                    generationRunId: generationResult.generationRunId,
+                    selected: true,
+                  },
+                },
+              },
+              include: {
+                swipes: true,
+              },
+            });
+          }
+
+
+          send({
+            type: "done",
+            userMessage,
+            assistantMessage,
+            remainingCredits: generationResult.remainingCredits,
+            sponsored: await adPromise,
+          });
+        } catch (error) {
+          console.error("[MESSAGES_POST_ERROR]", error.message);
+          send({ type: "error", error: error.message || "Generation error", status: error.statusCode || 500 });
+        } finally {
+          try { controller.close(); } catch {}
+        }
+      },
     });
 
-    let assistantMessage = null;
-
-    if (action === "swipe" && targetMessageId) {
-      // Add a new swipe alternative to existing assistant message
-      const existingMessage = await prisma.message.findUnique({
-        where: { id: targetMessageId },
-        include: { swipes: true },
-      });
-
-      if (!existingMessage) {
-        return NextResponse.json({ error: "Target message for swipe not found" }, { status: 404 });
-      }
-
-      const nextIndex = existingMessage.swipes.length;
-      // Mark earlier swipes as unselected
-      await prisma.messageSwipe.updateMany({
-        where: { messageId: targetMessageId },
-        data: { selected: false },
-      });
-
-      const newSwipe = await prisma.messageSwipe.create({
-        data: {
-          messageId: targetMessageId,
-          index: nextIndex,
-          content: generationResult.text,
-          generationRunId: generationResult.generationRunId,
-          selected: true,
-        },
-      });
-
-      // Update message content to match newly selected swipe
-      assistantMessage = await prisma.message.update({
-        where: { id: targetMessageId },
-        data: {
-          content: generationResult.text,
-          editedAt: new Date(),
-        },
-        include: {
-          swipes: { orderBy: { index: "asc" } },
-        },
-      });
-    } else if (action === "regenerate") {
-      // Find the latest assistant message
-      const lastAssistantMessage = [...previousMessages].reverse().find((m) => m.role === "assistant");
-      if (lastAssistantMessage) {
-        const existingSwipes = await prisma.messageSwipe.findMany({
-          where: { messageId: lastAssistantMessage.id },
-        });
-
-        await prisma.messageSwipe.updateMany({
-          where: { messageId: lastAssistantMessage.id },
-          data: { selected: false },
-        });
-
-        await prisma.messageSwipe.create({
-          data: {
-            messageId: lastAssistantMessage.id,
-            index: existingSwipes.length,
-            content: generationResult.text,
-            generationRunId: generationResult.generationRunId,
-            selected: true,
-          },
-        });
-
-        assistantMessage = await prisma.message.update({
-          where: { id: lastAssistantMessage.id },
-          data: {
-            content: generationResult.text,
-            editedAt: new Date(),
-          },
-          include: {
-            swipes: { orderBy: { index: "asc" } },
-          },
-        });
-      }
-    } else {
-      // Normal generate or continue: create new assistant message
-      assistantMessage = await prisma.message.create({
-        data: {
-          chatId: id,
-          role: "assistant",
-          speaker: chat.character.name,
-          content: generationResult.text,
-          swipes: {
-            create: {
-              index: 0,
-              content: generationResult.text,
-              generationRunId: generationResult.generationRunId,
-              selected: true,
-            },
-          },
-        },
-        include: {
-          swipes: true,
-        },
-      });
-    }
-
-    return NextResponse.json({
-      userMessage,
-      assistantMessage,
-      remainingCredits: generationResult.remainingCredits,
-      sponsored: await adPromise,
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "application/x-ndjson; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        "X-Accel-Buffering": "no",
+      },
     });
   } catch (error) {
     console.error("[MESSAGES_POST_ERROR]", error.message);
