@@ -10,17 +10,19 @@ export const BillingService = {
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ["card"],
       line_items: [
-        {
-          price_data: {
-            currency: "usd",
-            product_data: {
-              name: `${config.stripe.plans[planId].name}`,
-              description: `Add ${plan.credits} credits for ${plan.credits / 2} roleplay replies on RoleLM.`,
+        process.env[`STRIPE_PRICE_${planId.toUpperCase()}`]
+          ? { price: process.env[`STRIPE_PRICE_${planId.toUpperCase()}`], quantity: 1 }
+          : {
+              price_data: {
+                currency: "usd",
+                product_data: {
+                  name: plan.name,
+                  description: `Add ${plan.credits} credits for ${plan.credits / 2} roleplay replies on RoleLM.`,
+                },
+                unit_amount: plan.price,
+              },
+              quantity: 1,
             },
-            unit_amount: plan.price,
-          },
-          quantity: 1,
-        },
       ],
       mode: "payment",
       success_url: `${config.auth.url}/pricing?success=true`,
