@@ -11,7 +11,7 @@ export default function PublicHeader() {
         <nav className="flex items-center gap-4 text-sm font-semibold text-secondary-text">
           <Link href="/scenarios">Stories</Link>
           <Link href="/characters" className="hover:text-primary-text transition">Characters</Link>
-          <Link href="/" className="rounded-lg bg-primary px-3 py-1.5 text-white hover:opacity-90 transition">Open app</Link>
+          <Link href="/" className="rounded-lg bg-primary px-3 py-1.5 text-on-primary hover:opacity-90 transition">Open app</Link>
         </nav>
       </div>
     </header>

@@ -1,4 +1,5 @@
 import { Gravity } from "@gravity-ai/api";
+import { adsAllowedInRegion, isAdSafe, redact } from "./gravity-privacy";
 
 // Gravity contextual ads. Server-only: reads GRAVITY_API_KEY from env.
 // Test ads (no billing) unless GRAVITY_PRODUCTION=true.
@@ -6,6 +7,7 @@ const gravity = process.env.GRAVITY_API_KEY
   ? new Gravity({
       production: process.env.GRAVITY_PRODUCTION === "true",
       timeoutMs: 2500,
+      alwaysReturn: true, // test mode only: the SDK ignores this in production
     })
   : null;
 
@@ -25,17 +27,17 @@ export function isGravityEnabled() {
  * @param {{role: string, content: string}[]} messages - recent conversation
  */
 export async function fetchChatAd(req, body, messages) {
-  if (!gravity) return null;
+  if (!gravity || !adsAllowedInRegion(req.headers)) return null;
   try {
+    const turns = messages.filter((m) => m.content && (m.role === "user" || m.role === "assistant"));
+    if (!turns.length || !(await isAdSafe(turns.map((m) => m.content).join("\n\n")))) return null;
     const incoming = {
       body: { gravity_context: body?.gravity_context },
       headers: Object.fromEntries([...req.headers.entries()].filter(([k]) => ["user-agent","x-forwarded-for","accept-language"].includes(k))),
     };
     const { ads, status, error } = await gravity.getAds(
       incoming,
-      messages
-        .filter((m) => m.content && (m.role === "user" || m.role === "assistant"))
-        .map((m) => ({ role: m.role, content: m.content })),
+      turns.map((m) => ({ role: m.role, content: redact(m.content) })),
       [{ placement: "below_response", placement_id: PLACEMENT_ID }]
     );
     if (error && status !== 204) console.warn("[GRAVITY]", status, error);

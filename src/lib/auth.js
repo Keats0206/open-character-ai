@@ -1,6 +1,7 @@
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
+import { createHash } from "node:crypto";
 import { prisma } from "./prisma";
 
 export const authOptions = {
@@ -28,14 +29,9 @@ export const authOptions = {
           throw new Error("Invalid API key format");
         }
 
-        const dummyEmail = `apikey_${apiKey.slice(-8)}@muapi.local`;
+        const dummyEmail = `apikey_${createHash("sha256").update(apiKey).digest("hex")}@muapi.local`;
         let dbUser = await prisma.user.findFirst({
-          where: {
-            OR: [
-              { customApiKey: apiKey },
-              { email: dummyEmail }
-            ]
-          }
+          where: { OR: [{ customApiKey: apiKey }, { email: dummyEmail }] }
         });
 
         if (!dbUser) {

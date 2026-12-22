@@ -16,6 +16,7 @@
   --color-divider: var(--color-border);
   --color-primary: var(--color-text-accent);
   --color-primary-hover: var(--color-text-primary);
+  --color-on-primary: var(--color-on-accent); /* text on solid bg-primary */
   --color-primary-text: var(--color-text-primary);
   --color-secondary-text: var(--color-text-secondary);
 }

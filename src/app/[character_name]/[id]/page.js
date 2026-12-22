@@ -14,6 +14,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { useState, useEffect, useRef, use, Fragment } from "react";
 import { gravityContext } from "@gravity-ai/api";
 import SponsoredCard from "@/components/SponsoredCard";
+import ChatNotice, { AdsSwitch, readNotice, saveAds, saveNotice } from "@/components/ChatNotice";
 import { useRouter } from "next/navigation";
 import { useSession, signIn, signOut } from "next-auth/react";
 import Link from "next/link";
@@ -247,7 +248,11 @@ export default function ChatSpace({ params }) {
   // Core state
   const [activeChat, setActiveChat] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [allowAds,setAllowAds]=useState(false);
+  const [adsAvailable, setAdsAvailable] = useState(false);
+  const [adsOn, setAdsOn] = useState(true);
+  const [noticeAccepted, setNoticeAccepted] = useState(false);
+  const [showNotice, setShowNotice] = useState(false);
+  const allowAds = adsAvailable && adsOn && noticeAccepted;
   const [sponsoredAds, setSponsoredAds] = useState({}); // assistantMessageId -> Gravity ad
   const [inputMessage, setInputMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -289,13 +294,19 @@ export default function ChatSpace({ params }) {
   const [newFactInput, setNewFactInput] = useState("");
   const [savingMemory, setSavingMemory] = useState(false);
 
-  // Upgrade modal state
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const [overrideCredits, setOverrideCredits] = useState(null);
-  const userCredits = overrideCredits !== null ? overrideCredits : (session?.user?.credits ?? 50);
+  const [repliesLeft, setRepliesLeft] = useState(null); // null until loaded
   const usesPersonalKey = Boolean(session?.user?.isApiKeyUser);
-  const repliesLeft = Math.floor(Number(userCredits) / 2);
   const outOfReplies = !usesPersonalKey && repliesLeft === 0;
+
+  const updateReplies = (left) => {
+    setRepliesLeft(left);
+    if (left === 0) track("daily_limit");
+  };
+
+  const changeAds = (on) => {
+    setAdsOn(on);
+    saveAds(on);
+  };
 
   const chatEndRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -352,6 +363,11 @@ export default function ChatSpace({ params }) {
         .then((data) => {
           if (!isMounted) return;
           if (data.messages) setMessages(data.messages);
+          if (data.repliesLeft !== undefined) setRepliesLeft(data.repliesLeft);
+          setAdsAvailable(Boolean(data.adsAvailable));
+          const notice = readNotice();
+          setAdsOn(notice.ads);
+          setNoticeAccepted(notice.accepted);
           if (data.chat) {
             setActiveChat(data.chat);
             if (data.chat.settings) {
@@ -373,7 +389,7 @@ export default function ChatSpace({ params }) {
     if (chatEndRef.current) {
       chatEndRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
     }
-  }, [messages, isTyping]);
+  }, [messages, isTyping, sponsoredAds]);
 
   // POSTs a generation request and reads the NDJSON event stream, showing text as it arrives.
   // Resolves with the final "done" event; throws (with .status) on failure.
@@ -412,7 +428,7 @@ export default function ChatSpace({ params }) {
         }
       }
     }
-    if (!finalEvent) throw new Error("The reply was interrupted. Credits are refunded if anything was charged.");
+    if (!finalEvent) throw new Error("The reply was interrupted. You were not charged for it.");
     return finalEvent;
   };
 
@@ -420,6 +436,10 @@ export default function ChatSpace({ params }) {
   const handleSendMessage = async (e) => {
     if (e && e.preventDefault) e.preventDefault();
     if (outOfReplies || (!inputMessage.trim() && attachedImages.length === 0) || isTyping) return;
+    if (!noticeAccepted && !readNotice().accepted) {
+      setShowNotice(true);
+      return;
+    }
 
     const userText = inputMessage;
     const userImg = attachedImages[0] || null;
@@ -456,8 +476,8 @@ export default function ChatSpace({ params }) {
           data.userMessage,
           data.assistantMessage,
         ]);
-        if (data.remainingCredits !== undefined) {
-          setOverrideCredits(data.remainingCredits);
+        if (data.repliesLeft !== undefined) {
+          updateReplies(data.repliesLeft);
         }
         try { if (!sessionStorage.getItem("rolelmFirstReply")) {
           track("first_reply");
@@ -469,14 +489,14 @@ export default function ChatSpace({ params }) {
       }
     } catch (err) {
       if (err.status === 402) {
-        setOverrideCredits(0);
+        updateReplies(0);
         setInputMessage(userText);
         if (userImg) setAttachedImages([userImg]);
         setMessages((prev) => prev.filter((m) => m.id !== tempUserMsg.id));
         return;
       }
       console.error("Post generation error", err);
-      alert(err.message || "An unexpected error occurred. Credits refunded if deducted.");
+      alert(err.message || "Something went wrong. You were not charged for this reply.");
       setMessages((prev) => prev.filter((m) => m.id !== tempUserMsg.id));
     } finally {
       setIsTyping(false);
@@ -547,13 +567,13 @@ export default function ChatSpace({ params }) {
         setMessages((prev) =>
           prev.map((m) => (m.id === targetMessageId ? data.assistantMessage : m)),
         );
-        if (data.remainingCredits !== undefined) {
-          setOverrideCredits(data.remainingCredits);
+        if (data.repliesLeft !== undefined) {
+          updateReplies(data.repliesLeft);
         }
       }
     } catch (err) {
       if (err.status === 402) {
-        setOverrideCredits(0);
+        updateReplies(0);
         return;
       }
       alert(err.message || "Failed generating swipe");
@@ -586,13 +606,13 @@ export default function ChatSpace({ params }) {
           copy[actualIdx] = data.assistantMessage;
           return copy;
         });
-        if (data.remainingCredits !== undefined) {
-          setOverrideCredits(data.remainingCredits);
+        if (data.repliesLeft !== undefined) {
+          updateReplies(data.repliesLeft);
         }
       }
     } catch (err) {
       if (err.status === 402) {
-        setOverrideCredits(0);
+        updateReplies(0);
         return;
       }
       alert(err.message || "Failed to regenerate");
@@ -614,13 +634,13 @@ export default function ChatSpace({ params }) {
       }, { targetId: null });
       if (data.assistantMessage) {
         setMessages((prev) => [...prev, data.assistantMessage]);
-        if (data.remainingCredits !== undefined) {
-          setOverrideCredits(data.remainingCredits);
+        if (data.repliesLeft !== undefined) {
+          updateReplies(data.repliesLeft);
         }
       }
     } catch (err) {
       if (err.status === 402) {
-        setOverrideCredits(0);
+        updateReplies(0);
         return;
       }
       alert(err.message || "Failed to continue story");
@@ -764,12 +784,6 @@ export default function ChatSpace({ params }) {
   // Export Chat
   const handleExportChat = (format = "markdown") => {
     window.open(`/api/chats/${chatId}/export?format=${format}`, "_blank");
-  };
-
-  // Real upgrade redirect
-  const executeUpgrade = () => {
-    setShowUpgradeModal(false);
-    router.push("/pricing");
   };
 
   // Media upload proxy
@@ -920,7 +934,7 @@ export default function ChatSpace({ params }) {
             <div className="flex items-center gap-2">
               <span className="text-xs">⚡</span>
               <span className="text-xs font-bold text-secondary-text">{usesPersonalKey ? "Personal API key" : "Replies left"}</span>
-              <span className="text-xs font-mono font-bold text-primary">{usesPersonalKey ? "" : repliesLeft}</span>
+              <span className="text-xs font-mono font-bold text-primary">{usesPersonalKey ? "" : repliesLeft ?? "…"}</span>
             </div>
             <Button label="+ Top up" variant="secondary" size="sm"
               onClick={() => router.push("/pricing")}
@@ -1213,6 +1227,8 @@ export default function ChatSpace({ params }) {
                   onChange={setTemperature}
                 />
 
+                {adsAvailable && <AdsSwitch value={adsOn} onChange={changeAds} />}
+
                 <details className="group border-t border-divider pt-4" open={usesPersonalKey}>
                   <summary className="cursor-pointer select-none text-xs font-semibold text-secondary-text hover:text-primary-text list-none flex items-center justify-between">
                     Advanced
@@ -1278,6 +1294,20 @@ export default function ChatSpace({ params }) {
           )}
         </div>
 
+        <ChatNotice
+          isOpen={showNotice}
+          onClose={() => setShowNotice(false)}
+          onAccept={() => {
+            saveNotice();
+            saveAds(adsOn);
+            setNoticeAccepted(true);
+            setShowNotice(false);
+          }}
+          adsAvailable={adsAvailable}
+          allowAds={adsOn}
+          onAdsChange={changeAds}
+        />
+
         {/* 3. BOTTOM FLOATING ACTION BAR & INPUT */}
         <footer className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-bg-page via-bg-page/95 to-transparent pt-4 pb-6 px-4 z-20">
           <div className="max-w-3xl mx-auto w-full">
@@ -1324,8 +1354,8 @@ export default function ChatSpace({ params }) {
 
             {outOfReplies && (
               <p role="status" className="mb-2 text-sm text-secondary-text">
-                You’ve used your replies. Your conversation is saved.{" "}
-                <Link href="/pricing" className="text-primary underline">View credit packs</Link>
+                You’ve used today’s free replies. More arrive at midnight UTC, and your conversation is saved.{" "}
+                <Link href="/pricing" className="text-primary underline">Keep going with credits</Link>
               </p>
             )}
             {/* MESSAGE INPUT BOX */}
@@ -1333,7 +1363,6 @@ export default function ChatSpace({ params }) {
               onSubmit={handleSendMessage}
               className="relative bg-bg-card border border-divider rounded-2xl p-2.5 shadow-xl flex flex-col gap-2"
             >
-              {!session?.user?.isApiKeyUser && <div className="text-xs text-secondary-text"><label><input type="checkbox" checked={allowAds} onChange={e=>setAllowAds(e.target.checked)}/> Share recent messages with Gravity for contextual ads</label> · <a href="/privacy" target="_blank" className="underline">Privacy</a></div>}
               {/* Attached thumbnail */}
               {attachedImages.length > 0 && (
                 <div className="flex gap-2 p-1 overflow-x-auto">

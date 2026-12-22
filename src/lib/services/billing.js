@@ -1,6 +1,6 @@
 import { stripe } from "../stripe";
 import config from "../config";
-import { UserService } from "./user";
+import { prisma } from "../prisma";
 
 export const BillingService = {
   async createCheckoutSession(userId, planId) {
@@ -40,8 +40,25 @@ export const BillingService = {
       const userId = session.metadata.userId;
       const credits = parseInt(session.metadata.credits || "0", 10);
 
-      if (userId && credits > 0) {
-        await UserService.addCredits(userId, credits);
+      if (userId && credits > 0 && session.payment_status === "paid") {
+        // The unique key makes this safe when Stripe retries or two endpoints receive the event.
+        try {
+          await prisma.$transaction([
+            prisma.creditLedgerEntry.create({
+              data: {
+                userId,
+                amount: credits,
+                type: "purchase",
+                idempotencyKey: `stripe_${session.id}`,
+                description: `Credit pack purchase (${credits} credits)`,
+              },
+            }),
+            prisma.user.update({ where: { id: userId }, data: { credits: { increment: credits } } }),
+          ]);
+        } catch (err) {
+          if (err.code === "P2002") return { success: true, duplicate: true };
+          throw err;
+        }
         console.info("rolelm",JSON.stringify({event:"credits_granted",credits,amount:session.amount_total,currency:session.currency,live:session.livemode}));
         return { success: true, userId, credits };
       }

@@ -6,7 +6,8 @@ import { Heading } from "@astryxdesign/core/Heading";
 import Link from "next/link";
 
 import { useSession } from "next-auth/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { track } from "@/components/public/Traffic";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { FaCheck, FaInfoCircle } from "react-icons/fa";
@@ -24,6 +25,14 @@ export default function Pricing() {
   const { data: session, status } = useSession();
   const [loadingPlan, setLoadingPlan] = useState(null);
 
+  // Stripe sends buyers back here with ?success=true.
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("success") !== "true") return;
+    history.replaceState(null, "", "/pricing");
+    track("checkout_return");
+    toast.success("Thanks! Your credits arrive as soon as Stripe confirms the payment.");
+  }, []);
+
   const handleCheckout = async (planId) => {
     if (status !== "authenticated") {
       toast.error("You must sign in with Google to purchase credit packages.");
@@ -31,6 +40,7 @@ export default function Pricing() {
     }
 
     setLoadingPlan(planId);
+    track("checkout_start");
     try {
       const { data } = await axios.post("/api/checkout", { planId });
       if (data.url) {
@@ -59,7 +69,7 @@ export default function Pricing() {
           </div>
           <Heading level={1} className="text-3xl sm:text-4xl font-black tracking-tight">RoleLM credit packs</Heading>
           <p className="text-xs sm:text-sm text-secondary-text max-w-lg leading-relaxed">
-            New Google accounts start with 25 free replies. Each additional reply uses 2 credits.
+            Google accounts get free replies every day, supported by ads. Credits keep you going after that, with no ads on those replies. Each one uses 2 credits.
           </p>
           <Link href="/" className="inline-block text-primary font-semibold underline">Explore roles</Link>
         </div>
@@ -74,7 +84,7 @@ export default function Pricing() {
               }`}
             >
               {plan.popular && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white text-[12px] font-black uppercase px-3 py-1 rounded-full tracking-wider shadow">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-on-primary text-[12px] font-black uppercase px-3 py-1 rounded-full tracking-wider shadow">
                   Most Popular
                 </span>
               )}
@@ -96,7 +106,7 @@ export default function Pricing() {
                   </li>
                   <li className="flex items-center gap-2">
                     <FaCheck className="text-primary text-[13px]" />
-                    <span>Use across all your roles</span>
+                    <span>No ads on credit replies</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <FaCheck className="text-primary text-[13px]" />

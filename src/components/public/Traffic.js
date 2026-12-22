@@ -1,7 +1,11 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { gaEvent } from "@/lib/ga";
 export function track(event) {
+  try {
+    gaEvent(event === "view" ? "page_view" : event);
+  } catch {}
   try {
     const page = location.pathname;
     const path = /^\/(characters|scenarios|tools|prompts)(\/|$)/.test(page)

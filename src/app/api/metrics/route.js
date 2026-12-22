@@ -26,6 +26,10 @@ export async function POST(req) {
       "ad_visible",
       "first_reply",
       "signed_in",
+      "ad_click",
+      "daily_limit",
+      "checkout_start",
+      "checkout_return",
     ].includes(event) ||
     typeof id !== "string" ||
     !/^[a-f0-9-]{36}$/.test(id)

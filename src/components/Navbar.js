@@ -103,7 +103,7 @@ export default function Navbar() {
 
         {/* Logo and Brand Title */}
         <Link href="/" className="flex items-center gap-2 transition-transform hover:scale-[1.02] active:scale-95">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white font-extrabold text-lg shadow-md shadow-primary/30">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-on-primary font-extrabold text-lg shadow-md shadow-primary/30">
             {logoLetter}
           </div>
           <span className="text-lg font-black tracking-tight text-primary-text text-nowrap">
@@ -191,7 +191,7 @@ export default function Navbar() {
           ) : (
             <Link
               href="/login"
-              className="bg-primary text-white px-5 py-1.5 rounded-full text-sm font-bold hover:bg-primary-hover transition-all shadow-md shadow-primary/20"
+              className="bg-primary text-on-primary px-5 py-1.5 rounded-full text-sm font-bold hover:bg-primary-hover transition-all shadow-md shadow-primary/20"
             >
               Sign In
             </Link>
@@ -255,7 +255,7 @@ export default function Navbar() {
               <Link
                 href="/login"
                 onClick={() => setIsOpen(false)}
-                className="flex w-full items-center justify-center rounded bg-primary text-white py-3 text-sm font-bold hover:bg-primary-hover transition-all shadow-md shadow-primary/20 mt-2"
+                className="flex w-full items-center justify-center rounded bg-primary text-on-primary py-3 text-sm font-bold hover:bg-primary-hover transition-all shadow-md shadow-primary/20 mt-2"
               >
                 Sign In
               </Link>

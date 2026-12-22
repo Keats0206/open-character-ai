@@ -71,7 +71,7 @@ function LoginContent() {
           </div>
           <Heading level={2} className="text-2xl font-black tracking-tight">Sign in to RoleLM</Heading>
           <p className="text-xs font-semibold text-secondary-text leading-relaxed px-2">
-            Start with 25 free replies when you join with Google. Use them across as many roles as you like.
+            Get free replies every day when you join with Google. Use them across as many roles as you like.
           </p>
         </div>
 

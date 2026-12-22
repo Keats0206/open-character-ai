@@ -4,6 +4,8 @@ import { getAuthenticatedUser, getOwnedChat } from "@/lib/auth-helpers";
 import { assemblePrompt, findMatchingLoreEntries } from "@/lib/prompt-builder";
 import { getActiveLoreEntriesForChat } from "@/lib/lorebook";
 import { GenerationService } from "@/lib/services/generation";
+import { getAllowance } from "@/lib/allowance";
+import { adsAllowedInRegion } from "@/lib/gravity-privacy";
 import { fetchChatAd, isGravityEnabled, AD_EVERY_N_REPLIES } from "@/lib/gravity";
 
 export async function GET(req, { params }) {
@@ -67,6 +69,8 @@ export async function GET(req, { params }) {
 
     return NextResponse.json({
       messages,
+      repliesLeft: user.customApiKey ? null : (await getAllowance(user.id)).repliesLeft,
+      adsAvailable: !user.customApiKey && isGravityEnabled() && adsAllowedInRegion(req.headers),
       chat: {
         id: chat.id,
         title: chat.title,
@@ -120,9 +124,9 @@ export async function POST(req, { params }) {
     const headerApiKey = req.headers.get("x-custom-api-key");
     const customApiKey = headerApiKey || body.customApiKey || user.customApiKey || null;
     const isUsingCustomKey = Boolean(customApiKey && customApiKey.trim().length > 0);
-    const cost = isUsingCustomKey ? 0 : 2;
-    if (cost > 0 && user.credits < cost) {
-      return NextResponse.json({ error: "You’ve used your replies. Your conversation is saved." }, { status: 402 });
+    const allowance = isUsingCustomKey ? null : await getAllowance(user.id);
+    if (allowance && allowance.repliesLeft < 1) {
+      return NextResponse.json({ error: "You’ve used today’s free replies. Your conversation is saved." }, { status: 402 });
     }
 
     // Persist chat generation settings
@@ -202,13 +206,13 @@ export async function POST(req, { params }) {
       historyCount: 10,
     });
 
-    // Gravity ad: free (non-custom-key) users, new turns only, frequency-capped.
+    // Gravity ad: free daily replies only (credits and personal keys are ad-free), new turns only, frequency-capped.
     // Runs in parallel with generation and never touches the prompt or saved messages.
     const assistantReplyCount = previousMessages.filter((m) => m.role === "assistant").length;
     const adEligible =
       body.allowAds === true && isGravityEnabled() &&
       action === "generate" &&
-      !isUsingCustomKey &&
+      allowance?.free > 0 &&
       assistantReplyCount % AD_EVERY_N_REPLIES === 0;
     const adPromise = adEligible
       ? fetchChatAd(req, body, previousMessages.slice(-4))
@@ -241,7 +245,6 @@ export async function POST(req, { params }) {
             systemPrompt,
             prompt: inputPrompt,
             imageUrl: action === "generate" ? imageUrl : null,
-            cost,
             customApiKey,
           });
 
@@ -348,7 +351,7 @@ export async function POST(req, { params }) {
             type: "done",
             userMessage,
             assistantMessage,
-            remainingCredits: generationResult.remainingCredits,
+            repliesLeft: generationResult.repliesLeft,
             sponsored: await adPromise,
           });
         } catch (error) {

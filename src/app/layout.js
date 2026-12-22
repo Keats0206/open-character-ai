@@ -1,5 +1,6 @@
 import "./globals.css";
 import { Providers } from "./providers";
+import Analytics from "@/components/public/Analytics";
 import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
@@ -17,6 +18,7 @@ export default function RootLayout({ children }) {
         <Providers>
           <main className="relative z-10 flex-1 flex flex-col">{children}</main>
         </Providers>
+        <Analytics />
       </body>
     </html>
   );

@@ -44,7 +44,7 @@ export default function StartChatButton({ characterId, characterName, label, cla
       type="button"
       onClick={onClick}
       disabled={busy}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white shadow-lg transition hover:opacity-90 disabled:opacity-60 cursor-pointer ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-on-primary shadow-lg transition hover:opacity-90 disabled:opacity-60 cursor-pointer ${className}`}
     >
       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}
       {label || `Chat with ${characterName}`}

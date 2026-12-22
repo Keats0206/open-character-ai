@@ -21,7 +21,8 @@ export default function SponsoredCard({ ad }) {
           observer.disconnect();
         }
       },
-      { threshold: 0.5 }
+      // The chat input floats over the bottom of the page, so that strip does not count as visible.
+      { threshold: 0.5, rootMargin: "0px 0px -170px 0px" }
     );
     observer.observe(ref.current);
     return () => observer.disconnect();
@@ -33,6 +34,7 @@ export default function SponsoredCard({ ad }) {
     <a
       ref={ref}
       href={ad.clickUrl}
+      onClick={() => track("ad_click")}
       target="_blank"
       rel="noopener noreferrer sponsored"
       className="self-start ml-11 max-w-[75%] flex gap-3 items-start rounded-lg border border-divider bg-bg-card/60 px-3 py-2 text-xs text-secondary-text hover:border-divider transition"

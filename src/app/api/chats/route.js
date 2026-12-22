@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { preview, scenes } from "@/lib/story";
+import { getAllowance } from "@/lib/allowance";
 import { ensureSeoCharacter } from "@/lib/seo-characters";
 
 export async function GET() {
@@ -18,7 +19,8 @@ export async function GET() {
       orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json({ chats: chatsList });
+    const { repliesLeft } = await getAllowance(session.user.id);
+    return NextResponse.json({ chats: chatsList, repliesLeft });
   } catch (error) {
     console.error("[CHATS_GET_ERROR]", error);
     return NextResponse.json({ error: error.message }, { status: 500 });

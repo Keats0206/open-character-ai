@@ -37,8 +37,7 @@ export default function HomeDashboard() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const [overrideCredits, setOverrideCredits] = useState(null);
-  const userCredits = overrideCredits !== null ? overrideCredits : (session?.user?.credits ?? 50);
+  const [repliesLeft, setRepliesLeft] = useState(null); // null until loaded
   const [showSidebar, setShowSidebar] = useState(false);
 
   // Import Character Card states
@@ -63,6 +62,7 @@ export default function HomeDashboard() {
           const chatData = await chatRes.json();
           if (isMounted && chatData.chats) {
             setChats(chatData.chats);
+            setRepliesLeft(chatData.repliesLeft);
           }
         }
       } catch (err) {
@@ -270,7 +270,7 @@ export default function HomeDashboard() {
                     className="w-9 h-9 rounded-full border border-divider/50 shrink-0"
                   />
                 ) : (
-                  <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center font-bold text-sm text-white shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center font-bold text-sm text-on-primary shrink-0">
                     {session.user.name?.[0] || "U"}
                   </div>
                 )}
@@ -279,7 +279,7 @@ export default function HomeDashboard() {
                     {session.user.name || "User"}
                   </Heading>
                   <p className="text-[13px] text-secondary-text truncate mt-0.5">
-                    {session.user.isApiKeyUser ? "Personal API key" : `${Math.floor(userCredits / 2)} replies left`}
+                    {session.user.isApiKeyUser ? "Personal API key" : repliesLeft === null ? "" : `${repliesLeft} ${repliesLeft === 1 ? "reply" : "replies"} left`}
                   </p>
                 </div>
               </div>
@@ -337,7 +337,7 @@ export default function HomeDashboard() {
                 <span>Explore roles</span>
               </Heading>
               <p className="text-xs text-secondary-text mt-0.5">
-                {authStatus === "authenticated" ? "Choose a role to start a conversation." : "Choose a role and sign in with Google for 25 free replies."}{" "}
+                {authStatus === "authenticated" ? "Choose a role to start a conversation." : "Choose a role and sign in with Google for free replies every day."}{" "}
                 <Link href="/characters" className="font-semibold text-primary hover:underline">
                   Browse characters</Link> · <Link href="/scenarios" className="text-primary font-semibold hover:underline">Play a story
                 </Link>

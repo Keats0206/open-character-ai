@@ -115,7 +115,7 @@ export default function Play({ slug, tool, cast }) {
             key={i}
             aria-pressed={i === story.choice}
             className={
-              btn + (story.choice === i ? " bg-primary text-white" : "")
+              btn + (story.choice === i ? " bg-primary text-on-primary" : "")
             }
             onClick={() => {
               track("choice");
@@ -132,7 +132,7 @@ export default function Play({ slug, tool, cast }) {
           <button
             disabled={busy || status === "loading"}
             onClick={() => start(story)}
-            className="rounded-xl bg-primary text-white font-bold px-5 py-3 cursor-pointer"
+            className="rounded-xl bg-primary text-on-primary font-bold px-5 py-3 cursor-pointer"
           >
             {busy
               ? "Opening…"

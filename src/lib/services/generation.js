@@ -1,6 +1,7 @@
 import { streamText } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { prisma } from "../prisma.js";
+import { getAllowance, reserveReply } from "../allowance.js";
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -124,51 +125,27 @@ export class GenerationService {
     systemPrompt,
     prompt,
     imageUrl = null,
-    cost = 2,
     customApiKey = null,
     onDelta = null, // called with each chunk of reply text as it arrives
   }) {
     const isUsingCustomKey = Boolean(customApiKey && customApiKey.trim().length > 0);
     if (!isUsingCustomKey) model = "gpt-4o-mini";
-    const effectiveCost = isUsingCustomKey ? 0 : cost;
+    let effectiveCost = 0;
     const idempotencyKey = `gen_${chatId}_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-
-    // 1. Check user credit balance if using site credits
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    if (!user) {
-      throw new Error("User account not found");
-    }
-
-    if (!isUsingCustomKey && user.credits < effectiveCost) {
-      const err = new Error(`Insufficient credits. Required: ${effectiveCost}, Available: ${user.credits}`);
-      err.statusCode = 402;
-      throw err;
-    }
 
     // 2. Create durable GenerationRun and CreditLedgerEntry transaction
     let ledgerEntry = null;
     let generationRun = null;
 
-    if (!isUsingCustomKey && effectiveCost > 0) {
-      // Deduct credits and record ledger entry
+    if (!isUsingCustomKey) {
+      // Reserve a free or paid reply and record it in the ledger
       await prisma.$transaction(async (tx) => {
-        const debit = await tx.user.updateMany({
-          where: { id: userId, credits: { gte: effectiveCost } },
-          data: { credits: { decrement: effectiveCost } },
+        ledgerEntry = await reserveReply(tx, {
+          userId,
+          idempotencyKey,
+          description: `Model generation (${model}) for chat ${chatId}`,
         });
-
-        if (!debit.count) throw Object.assign(new Error("Insufficient credits"), { statusCode: 402 });
-
-        ledgerEntry = await tx.creditLedgerEntry.create({
-          data: {
-            userId,
-            amount: -effectiveCost,
-            type: "generation_charge",
-            status: "reserved",
-            idempotencyKey,
-            description: `Model generation (${model}) for chat ${chatId}`,
-          },
-        });
+        effectiveCost = -ledgerEntry.amount;
 
         generationRun = await tx.generationRun.create({
           data: {
@@ -261,16 +238,10 @@ export class GenerationService {
         });
       }
 
-      // Refresh remaining credits
-      const updatedUser = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { credits: true },
-      });
-
       return {
         text: completedText || "(Empty response)",
         generationRunId: generationRun.id,
-        remainingCredits: isUsingCustomKey ? "∞" : updatedUser?.credits ?? 0,
+        repliesLeft: isUsingCustomKey ? null : (await getAllowance(userId)).repliesLeft,
       };
     } catch (err) {
       await this._handleFailure(generationRun.id, ledgerEntry, userId, effectiveCost, err.message);
@@ -294,7 +265,10 @@ export class GenerationService {
         });
       }
 
-      if (ledgerEntry && cost > 0 && userId) {
+      if (ledgerEntry && cost === 0) {
+        // Give the free reply back
+        await prisma.creditLedgerEntry.update({ where: { id: ledgerEntry.id }, data: { status: "refunded" } });
+      } else if (ledgerEntry && userId) {
         // Refund credits once
         await prisma.$transaction([
           prisma.user.update({

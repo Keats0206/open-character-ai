@@ -89,7 +89,7 @@ export default async function CharacterPage({ params }) {
                 Character card (V2)
               </a>
             </div>
-            <p className="mt-3 text-xs text-secondary-text">Free to start: sign in with Google for 25 free replies.</p>
+            <p className="mt-3 text-xs text-secondary-text">Free to start: sign in with Google for free replies every day.</p>
           </div>
         </header>
 
@@ -118,7 +118,7 @@ export default async function CharacterPage({ params }) {
                 <div
                   className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                     m.role === "user"
-                      ? "rounded-br-sm bg-primary/90 text-white"
+                      ? "rounded-br-sm bg-primary/90 text-on-primary"
                       : "rounded-bl-sm border border-divider/50 bg-bg-card text-primary-text"
                   }`}
                 >
