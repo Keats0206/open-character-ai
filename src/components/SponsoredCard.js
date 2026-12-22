@@ -5,7 +5,7 @@ import { Badge } from "@astryxdesign/core/Badge";
 
 import { useEffect, useRef } from "react";
 
-// Gravity ad, shown below a character reply. Always labeled, never in the character's voice.
+// Gravity ad, shown below a character reply or in the right column. Always labeled, never in the character's voice.
 // Links use clickUrl (tracked); impUrl fires once when the card is visible.
 export default function SponsoredCard({ ad }) {
   const ref = useRef(null);
@@ -37,7 +37,7 @@ export default function SponsoredCard({ ad }) {
       onClick={() => track("ad_click")}
       target="_blank"
       rel="noopener noreferrer sponsored"
-      className="self-start ml-11 max-w-[75%] flex gap-3 items-start rounded-lg border border-divider bg-bg-card/60 px-3 py-2 text-xs text-secondary-text hover:border-divider transition"
+      className={`${ad.slot === "right_page" ? "w-full" : "self-start ml-11 max-w-[75%]"} flex gap-3 items-start rounded-lg border border-divider bg-bg-card/60 px-3 py-2 text-xs text-secondary-text hover:border-divider transition`}
     >
       {ad.brandImage ? (
         <img src={ad.brandImage} alt="" className="h-12 w-12 rounded object-cover shrink-0" />

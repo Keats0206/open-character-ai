@@ -467,6 +467,8 @@ export default function ChatSpace({ params }) {
         action: "generate",
           content: userText,
           imageUrl: userImg,
+          // Wide screens use the right column (Tailwind xl); others show the ad below the reply.
+          ad_placement: !showConfig && window.matchMedia("(min-width: 1280px)").matches ? "right_page" : "below_response",
           allowAds, gravity_context: allowAds && session?.user?.id
             ? gravityContext({ sessionId: chatId, user: { userId: session.user.id } })
             : undefined,
@@ -485,7 +487,8 @@ export default function ChatSpace({ params }) {
           sessionStorage.setItem("rolelmFirstReply","1");
         }} catch {}
         if (data.sponsored) {
-          setSponsoredAds((prev) => ({ ...prev, [data.assistantMessage.id]: data.sponsored }));
+          // Keep only the newest ad, so two are never on screen together.
+          setSponsoredAds({ [data.assistantMessage.id]: data.sponsored });
         }
       }
     } catch (err) {
@@ -1178,7 +1181,7 @@ export default function ChatSpace({ params }) {
                       </div>
                     </div>
                   </div>
-                  {!isUser && sponsoredAds[m.id] && <SponsoredCard ad={sponsoredAds[m.id]} />}
+                  {!isUser && sponsoredAds[m.id] && sponsoredAds[m.id].slot !== "right_page" && <SponsoredCard ad={sponsoredAds[m.id]} />}
                   </Fragment>
                 );
               })}
@@ -1205,6 +1208,13 @@ export default function ChatSpace({ params }) {
               <div ref={chatEndRef} aria-hidden="true" className="h-60 w-full shrink-0" />
             </div>
           </div>
+
+          {/* RIGHT-OF-PAGE AD: hidden, not unmounted, while the drawer is open so a view counts once */}
+          {Object.values(sponsoredAds).filter((ad) => ad.slot === "right_page").map((ad) => (
+            <aside key={ad.impUrl} aria-label="Sponsored" className={`hidden ${showConfig ? "" : "xl:block"} w-72 shrink-0 p-4`}>
+              <SponsoredCard ad={ad} />
+            </aside>
+          ))}
 
           {/* SLIDE-OUT TUNING DRAWER */}
           {showConfig && (
