@@ -183,9 +183,9 @@ export default function HomeDashboard() {
           {/* LOGO & BRAND */}
           <div className="flex items-center justify-between px-1">
             <Link href="/" className="flex items-center gap-2 group">
-              <span className="text-xl">R</span>
+              <span className="text-xl">M</span>
               <span className="font-extrabold text-base tracking-tight text-primary-text group-hover:text-primary transition">
-                RoleLM
+                MuseGen
               </span>
             </Link>
             <Button icon={<X className="w-5 h-5" />} isIconOnly label="Close" variant="secondary" size="sm"
@@ -309,7 +309,7 @@ export default function HomeDashboard() {
             />
             <div className="min-w-0">
               <span className="text-secondary-text text-[13px] sm:text-xs font-semibold hidden sm:block">
-                Welcome to RoleLM,
+                Welcome to MuseGen,
               </span>
               <Heading level={2} className="text-base sm:text-xl font-bold text-primary-text tracking-tight sm:mt-0.5 truncate max-w-[140px] sm:max-w-xs">
                 {session?.user?.name || "Guest"}
@@ -486,7 +486,7 @@ export default function HomeDashboard() {
                 👑
               </div>
               <span className="px-3.5 py-1 text-[13px] uppercase font-black tracking-widest text-amber-500 bg-amber-950/30 rounded-full border border-amber-800/40 shadow-inner">
-                RoleLM credits
+                MuseGen credits
               </span>
               <Heading level={3} className="font-black text-2xl mt-4 mb-2 text-primary-text tracking-tight">
                 Add more replies

@@ -3,7 +3,7 @@ import { library } from "@/lib/library";
 import Search from "@/components/public/Search";
 import characters from "@/content/cast";
 export const metadata = {
-  title: "Interactive AI roleplay scenarios and prompts | RoleLM",
+  title: "Interactive AI roleplay scenarios and prompts | MuseGen",
   alternates: { canonical: "/scenarios" },
 };
 export default function Stories() {

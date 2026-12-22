@@ -25,7 +25,7 @@ export function storyRoute(base) {
       const p = await lookup(props);
       if (!p) notFound();
       return {
-        title: p.title + " | RoleLM",
+        title: p.title + " | MuseGen",
         description: p.description,
         alternates: { canonical: p.path },
       };

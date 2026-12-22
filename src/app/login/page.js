@@ -69,7 +69,7 @@ function LoginContent() {
           <div className="w-14 h-14 rounded-full bg-primary/10 flex items-center justify-center text-2xl text-primary font-black shadow-md shadow-primary/15">
             R
           </div>
-          <Heading level={2} className="text-2xl font-black tracking-tight">Sign in to RoleLM</Heading>
+          <Heading level={2} className="text-2xl font-black tracking-tight">Sign in to MuseGen</Heading>
           <p className="text-xs font-semibold text-secondary-text leading-relaxed px-2">
             Get free replies every day when you join with Google. Use them across as many roles as you like.
           </p>

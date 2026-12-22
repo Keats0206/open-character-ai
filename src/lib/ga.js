@@ -26,7 +26,7 @@ let lastPage = null;
 function setPage() {
   const page = {
     page_location: cleanUrl(location.href),
-    page_title: cleanPath(location.pathname) === "/chat" ? "RoleLM chat" : document.title,
+    page_title: cleanPath(location.pathname) === "/chat" ? "MuseGen chat" : document.title,
     page_referrer:
       lastPage ||
       (document.referrer.startsWith(location.origin) ? cleanUrl(document.referrer) : document.referrer),

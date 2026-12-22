@@ -17,7 +17,7 @@ export const BillingService = {
                 currency: "usd",
                 product_data: {
                   name: plan.name,
-                  description: `Add ${plan.credits} credits for ${plan.credits / 2} roleplay replies on RoleLM.`,
+                  description: `Add ${plan.credits} credits for ${plan.credits / 2} roleplay replies on MuseGen.`,
                 },
                 unit_amount: plan.price,
               },

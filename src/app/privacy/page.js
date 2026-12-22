@@ -7,7 +7,7 @@ export default function Privacy() {
         <h1 className="text-3xl font-bold">Privacy and chat data</h1>
         <p>
           Opening choices run in your browser. Continuing saves the scene, any
-          added details and your messages to your account. RoleLM sends
+          added details and your messages to your account. MuseGen sends
           conversation context to the AI provider to generate replies. Avoid
           sharing sensitive information.
         </p>
@@ -44,7 +44,7 @@ export default function Privacy() {
           record public page paths, search referral category and interactions
           without message text. Clear site data to reset browser identifiers.
         </p>
-        <p>RoleLM is for adults aged 18 and over.</p>
+        <p>MuseGen is for adults aged 18 and over.</p>
       </article>
     </>
   );

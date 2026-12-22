@@ -66,7 +66,7 @@ export async function POST(req) {
           userId: session.user.id,
           characterId: character_id,
           title: scene.title,
-          scenarioOverride: "RoleLM story • " + context,
+          scenarioOverride: "Story • " + context,
           messages: {
             create: messages.map((m, i) => ({
               ...m,
@@ -86,7 +86,7 @@ export async function POST(req) {
           characterId: character_id,
           OR: [
             { scenarioOverride: null },
-            { NOT: { scenarioOverride: { startsWith: "RoleLM story • " } } },
+            { NOT: { scenarioOverride: { startsWith: "Story • " } } },
           ],
         },
         include: { character: true },

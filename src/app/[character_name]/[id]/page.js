@@ -866,10 +866,10 @@ export default function ChatSpace({ params }) {
         <div className="flex items-center gap-2 justify-between mb-6">
           <Link href="/" className="flex items-center gap-3 hover:opacity-95 transition-opacity">
             <div className="h-9 w-9 rounded-full flex items-center justify-center font-bold text-lg text-white shadow-lg shadow-blue-500/10">
-              R
+              M
             </div>
             <div>
-              <Heading level={1} className="text-lg font-black tracking-wider text-white">RoleLM</Heading>
+              <Heading level={1} className="text-lg font-black tracking-wider text-white">MuseGen</Heading>
               <p className="text-[13px] text-secondary-text opacity-70 font-bold uppercase tracking-widest">
                 Role workspace
               </p>

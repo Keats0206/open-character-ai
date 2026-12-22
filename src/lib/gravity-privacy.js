@@ -1,4 +1,4 @@
-// Regions where Gravity needs an IAB TCF consent signal, which RoleLM does not collect yet.
+// Regions where Gravity needs an IAB TCF consent signal, which MuseGen does not collect yet.
 const NO_AD_REGIONS = new Set("AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH".split(" "));
 
 // Fails closed: an unknown country shows no ads, except in local development.

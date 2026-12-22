@@ -1,5 +1,5 @@
 const config = {
-  appName: "RoleLM",
+  appName: "MuseGen",
   theme: "slate-indigo",
   auth: {
     google: {

@@ -6,7 +6,7 @@ import CharacterTile from "@/components/public/CharacterTile";
 import Footer from "@/components/Footer";
 
 export const metadata = {
-  title: { absolute: "AI Character Chat: Original Characters to Roleplay With | RoleLM" },
+  title: { absolute: "AI Character Chat: Original Characters to Roleplay With | MuseGen" },
   description:
     "Browse original AI characters by genre: anime, fantasy, sci-fi, villains, mystery, slice of life and AI dungeon masters. Read a sample chat, then start your own story.",
   alternates: { canonical: "/characters" },
