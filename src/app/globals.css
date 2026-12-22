@@ -20,6 +20,19 @@
   --color-secondary-text: var(--color-text-secondary);
 }
 
+/* Larger type (~2px up). Unlayered, so it beats Astryx's and Tailwind's layered tokens.
+   The Astryx <Theme> wrapper ([data-astryx-theme]) re-declares the font tokens, so target it too. */
+:root, [data-astryx-theme] {
+  /* Tailwind's text-xs / text-sm / text-base map onto these, so this drives most of the UI. */
+  --font-size-xs: 0.8125rem;   /* 10 -> 13px */
+  --font-size-sm: 0.9375rem;   /* 12 -> 15px */
+  --font-size-base: 1rem;      /* 14 -> 16px */
+  --font-size-lg: 1.1875rem;   /* 17 -> 19px */
+  --font-size-xl: 1.375rem;    /* 20 -> 22px */
+  --font-size-2xl: 1.625rem;   /* 24 -> 26px */
+  --font-size-3xl: 1.9375rem;  /* 29 -> 31px */
+}
+
 @layer base {
   html, body {
     background-color: var(--color-bg-page);

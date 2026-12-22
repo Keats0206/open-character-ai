@@ -206,7 +206,7 @@ export async function POST(req, { params }) {
     // Runs in parallel with generation and never touches the prompt or saved messages.
     const assistantReplyCount = previousMessages.filter((m) => m.role === "assistant").length;
     const adEligible =
-      isGravityEnabled() &&
+      body.allowAds === true && isGravityEnabled() &&
       action === "generate" &&
       !isUsingCustomKey &&
       assistantReplyCount % AD_EVERY_N_REPLIES === 0;

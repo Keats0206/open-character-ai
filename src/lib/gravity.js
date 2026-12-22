@@ -29,7 +29,7 @@ export async function fetchChatAd(req, body, messages) {
   try {
     const incoming = {
       body: { gravity_context: body?.gravity_context },
-      headers: Object.fromEntries(req.headers.entries()),
+      headers: Object.fromEntries([...req.headers.entries()].filter(([k]) => ["user-agent","x-forwarded-for","accept-language"].includes(k))),
     };
     const { ads, status, error } = await gravity.getAds(
       incoming,

@@ -12,6 +12,10 @@ export default function Footer() {
           &copy; {currentYear} RoleLM. All rights reserved.
         </div>
         <div className="flex gap-4">
+          <Link href="/characters" className="hover:text-primary-text transition-colors">
+            AI Characters
+          </Link>
+          <span className="opacity-30">•</span>
           <Link href="/terms" className="hover:text-primary-text transition-colors">
             Terms of Service
           </Link>

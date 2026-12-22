@@ -1,6 +1,9 @@
 import "./globals.css";
 import { Providers } from "./providers";
+import { SITE_URL } from "@/lib/site";
+
 export const metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "RoleLM | AI Roleplay",
   description: "Choose a role, set the scene, and start a conversation. Create your own AI roles or explore the RoleLM library.",
 };

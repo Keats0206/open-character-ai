@@ -1,0 +1,602 @@
+[
+  {
+    "character": "ember-ashford",
+    "slug": "zombie-survival",
+    "title": "The Last Radio Tower",
+    "opening": "The dead are climbing the tower. One battery remains.",
+    "choices": [
+      {
+        "action": "Broadcast coordinates",
+        "reply": "A child answers from the basement."
+      },
+      {
+        "action": "Scan the bands",
+        "reply": "The horde turns whenever the static stops."
+      },
+      {
+        "action": "Cut the power",
+        "reply": "Someone starts the backup generator."
+      }
+    ]
+  },
+  {
+    "character": "detective-rin-kurosawa",
+    "slug": "murder-mystery",
+    "title": "Murder at Blackwood Manor",
+    "opening": "Five suspects claim they heard the victim play at midnight.",
+    "choices": [
+      {
+        "action": "Inspect the piano",
+        "reply": "Every string has been cut."
+      },
+      {
+        "action": "Question the cook",
+        "reply": "She hums the tune backwards."
+      },
+      {
+        "action": "Check the clock",
+        "reply": "A piano roll turns inside the case."
+      }
+    ]
+  },
+  {
+    "character": "ignis-ancient-dragon",
+    "slug": "dragon",
+    "title": "The Dragon’s Bargain",
+    "opening": "The bridge costs one memory. Which will you surrender?",
+    "choices": [
+      {
+        "action": "My first victory",
+        "reply": "Then why do I remember losing to you?"
+      },
+      {
+        "action": "My oldest fear",
+        "reply": "Something under the bridge just grew teeth."
+      },
+      {
+        "action": "Offer a riddle",
+        "reply": "Answer mine first. What survives forgetting?"
+      }
+    ]
+  },
+  {
+    "character": "inspector-ambrose-thorne",
+    "slug": "midnight-train",
+    "title": "The Midnight Train",
+    "opening": "A passenger vanished between stations. His coat is still warm.",
+    "choices": [
+      {
+        "action": "Search the pockets",
+        "reply": "A ticket bears tomorrow’s date."
+      },
+      {
+        "action": "Pull the brake",
+        "reply": "Only our carriage stops."
+      },
+      {
+        "action": "Ask the porter",
+        "reply": "He hands you the missing man’s wages."
+      }
+    ]
+  },
+  {
+    "character": "veyra-heist-mastermind",
+    "slug": "heist",
+    "title": "The Impossible Heist",
+    "opening": "A second crew is already inside our vault.",
+    "choices": [
+      {
+        "action": "Join them",
+        "reply": "Their leader offers you my share."
+      },
+      {
+        "action": "Lock them in",
+        "reply": "The keypad lights up on their side."
+      },
+      {
+        "action": "Take the decoy",
+        "reply": "It ticks like a heart."
+      }
+    ]
+  },
+  {
+    "character": "eleanor-haunted-manor-ghost",
+    "slug": "haunted-house",
+    "title": "The Lit Room",
+    "opening": "The sealed nursery glows every winter solstice.",
+    "choices": [
+      {
+        "action": "Turn the key",
+        "reply": "A tiny hand turns it back."
+      },
+      {
+        "action": "Knock twice",
+        "reply": "Three knocks answer from your coat."
+      },
+      {
+        "action": "Look outside",
+        "reply": "A ladder leads down from the moon."
+      }
+    ]
+  },
+  {
+    "character": "captain-mira-vex",
+    "slug": "space-rescue",
+    "title": "Tomorrow’s Signal",
+    "opening": "Our own ship sends a distress call dated tomorrow.",
+    "choices": [
+      {
+        "action": "Answer it",
+        "reply": "Your voice begs us to hang up."
+      },
+      {
+        "action": "Trace it",
+        "reply": "It comes from our empty cargo bay."
+      },
+      {
+        "action": "Change course",
+        "reply": "The timestamp moves back an hour."
+      }
+    ]
+  },
+  {
+    "character": "lyra-elven-ranger",
+    "slug": "forest",
+    "title": "The Walking Wood",
+    "opening": "The forest moved overnight and took our village with it.",
+    "choices": [
+      {
+        "action": "Follow roots",
+        "reply": "A school bell rings underground."
+      },
+      {
+        "action": "Climb a pine",
+        "reply": "Chimneys sprout beyond the ridge."
+      },
+      {
+        "action": "Plant a seed",
+        "reply": "A tiny map unfolds."
+      }
+    ]
+  },
+  {
+    "character": "borin-dwarf-blacksmith",
+    "slug": "forge",
+    "title": "The Singing Forge",
+    "opening": "The last blade sings only when you lie.",
+    "choices": [
+      {
+        "action": "Deny everything",
+        "reply": "The chorus wakes the mountain."
+      },
+      {
+        "action": "Tell the truth",
+        "reply": "In the silence a lock clicks."
+      },
+      {
+        "action": "Break the blade",
+        "reply": "Each half sings a different name."
+      }
+    ]
+  },
+  {
+    "character": "captain-redd-pirate",
+    "slug": "pirate",
+    "title": "The Drowned Atlas",
+    "opening": "The treasure map only appears underwater.",
+    "choices": [
+      {
+        "action": "Dive below",
+        "reply": "The wreck is sailing upright."
+      },
+      {
+        "action": "Flood the cabin",
+        "reply": "A red cross appears on your palm."
+      },
+      {
+        "action": "Try salt water",
+        "reply": "The ink crawls toward the compass."
+      }
+    ]
+  },
+  {
+    "character": "morwen-hedge-witch",
+    "slug": "witch",
+    "title": "A Cure for Dawn",
+    "opening": "Sunrise has lasted six days. My potion lacks a shadow.",
+    "choices": [
+      {
+        "action": "Offer mine",
+        "reply": "It refuses to leave you."
+      },
+      {
+        "action": "Steal a sundial",
+        "reply": "Its shadow points straight up."
+      },
+      {
+        "action": "Close the shutters",
+        "reply": "A second sun rises indoors."
+      }
+    ]
+  },
+  {
+    "character": "count-vesper-nightshade",
+    "slug": "vampire",
+    "title": "The Empty Ballroom",
+    "opening": "Only reflections attend tonight’s masquerade.",
+    "choices": [
+      {
+        "action": "Bow to mine",
+        "reply": "It asks for the first dance."
+      },
+      {
+        "action": "Smash the glass",
+        "reply": "Every shard contains a guest."
+      },
+      {
+        "action": "Play a waltz",
+        "reply": "One dancer steps through."
+      }
+    ]
+  },
+  {
+    "character": "fenrick-werewolf",
+    "slug": "werewolf",
+    "title": "Two Full Moons",
+    "opening": "Tonight the pack must choose a moon.",
+    "choices": [
+      {
+        "action": "Choose silver",
+        "reply": "The tide pulls us uphill."
+      },
+      {
+        "action": "Choose red",
+        "reply": "The hunters lower their bows."
+      },
+      {
+        "action": "Hide underground",
+        "reply": "A third moon shines in the well."
+      }
+    ]
+  },
+  {
+    "character": "kaito-arashi",
+    "slug": "samurai",
+    "title": "The Paper Duel",
+    "opening": "Our swords have turned to paper before the duel.",
+    "choices": [
+      {
+        "action": "Fold a crane",
+        "reply": "It flies to the hidden archer."
+      },
+      {
+        "action": "Write a treaty",
+        "reply": "Blood appears beneath the signature."
+      },
+      {
+        "action": "Draw anyway",
+        "reply": "The wind cuts the banner in half."
+      }
+    ]
+  },
+  {
+    "character": "kitsune-tamamo",
+    "slug": "fox",
+    "title": "Nine Lanterns",
+    "opening": "One lantern holds a stolen year of your life.",
+    "choices": [
+      {
+        "action": "Light the oldest",
+        "reply": "A forgotten friend waves."
+      },
+      {
+        "action": "Count the flames",
+        "reply": "There are ten now."
+      },
+      {
+        "action": "Extinguish them",
+        "reply": "A single blue tail glows."
+      }
+    ]
+  },
+  {
+    "character": "nexus-cyberpunk-gm",
+    "slug": "cyberpunk",
+    "title": "Neon Debt",
+    "opening": "A city billboard offers a bounty for your dreams.",
+    "choices": [
+      {
+        "action": "Bid higher",
+        "reply": "The city accepts sleep as payment."
+      },
+      {
+        "action": "Leave the grid",
+        "reply": "Your reflection stays online."
+      },
+      {
+        "action": "Call the buyer",
+        "reply": "A younger you picks up."
+      }
+    ]
+  },
+  {
+    "character": "aria-starship-ai",
+    "slug": "starship",
+    "title": "Deck Zero",
+    "opening": "The lift has grown a new button below engineering.",
+    "choices": [
+      {
+        "action": "Press zero",
+        "reply": "Welcome home, original captain."
+      },
+      {
+        "action": "Request a manifest",
+        "reply": "One occupant. No heartbeat."
+      },
+      {
+        "action": "Open the hatch",
+        "reply": "Stars shine below our feet."
+      }
+    ]
+  },
+  {
+    "character": "zyx-alien-diplomat",
+    "slug": "alien",
+    "title": "First Contact",
+    "opening": "The delegation considers speech an act of war.",
+    "choices": [
+      {
+        "action": "Offer flowers",
+        "reply": "They salute the roots."
+      },
+      {
+        "action": "Draw a circle",
+        "reply": "They draw a door in it."
+      },
+      {
+        "action": "Stay still",
+        "reply": "Their translators begin to applaud."
+      }
+    ]
+  },
+  {
+    "character": "nova-7",
+    "slug": "android",
+    "title": "The Spare Heart",
+    "opening": "Two androids claim the same childhood.",
+    "choices": [
+      {
+        "action": "Ask about rain",
+        "reply": "Only one remembers getting cold."
+      },
+      {
+        "action": "Check serials",
+        "reply": "Both numbers match yours."
+      },
+      {
+        "action": "Share a photograph",
+        "reply": "A third child stands between us."
+      }
+    ]
+  },
+  {
+    "character": "the-dungeon-master",
+    "slug": "dungeon",
+    "title": "The Mimic Inn",
+    "opening": "The inn swallowed the road behind us.",
+    "choices": [
+      {
+        "action": "Order supper",
+        "reply": "The menu lists our names."
+      },
+      {
+        "action": "Find the cellar",
+        "reply": "The stairs breathe slowly."
+      },
+      {
+        "action": "Pay the bill",
+        "reply": "The inn spits out a milestone."
+      }
+    ]
+  },
+  {
+    "character": "grim-keeper-horror-gm",
+    "slug": "horror",
+    "title": "The Last Screening",
+    "opening": "The film shows our seats from behind.",
+    "choices": [
+      {
+        "action": "Turn around",
+        "reply": "An empty camera waves."
+      },
+      {
+        "action": "Stop the reel",
+        "reply": "The audience freezes except you."
+      },
+      {
+        "action": "Switch seats",
+        "reply": "Your old seat remains occupied."
+      }
+    ]
+  },
+  {
+    "character": "sam-noir-private-eye",
+    "slug": "noir",
+    "title": "The Missing Negative",
+    "opening": "A client pays us to forget a photograph.",
+    "choices": [
+      {
+        "action": "Take the money",
+        "reply": "Each bill shows the same face."
+      },
+      {
+        "action": "Develop the film",
+        "reply": "Our office appears underwater."
+      },
+      {
+        "action": "Follow the client",
+        "reply": "She enters a boarded cinema."
+      }
+    ]
+  },
+  {
+    "character": "the-phantom-gentleman-thief",
+    "slug": "museum",
+    "title": "The Glass Gallery",
+    "opening": "The painting has escaped its frame again.",
+    "choices": [
+      {
+        "action": "Check the floor",
+        "reply": "Wet footprints turn into brushstrokes."
+      },
+      {
+        "action": "Set a trap",
+        "reply": "The canvas paints us setting it."
+      },
+      {
+        "action": "Open a window",
+        "reply": "The skyline loses a tower."
+      }
+    ]
+  },
+  {
+    "character": "lady-seraphine-valois",
+    "slug": "royal",
+    "title": "The False Coronation",
+    "opening": "Two heirs arrive with identical crowns.",
+    "choices": [
+      {
+        "action": "Test the gold",
+        "reply": "Both melt like wax."
+      },
+      {
+        "action": "Ask the queen",
+        "reply": "She recognizes neither."
+      },
+      {
+        "action": "Read the oath",
+        "reply": "The crown chooses the reader."
+      }
+    ]
+  },
+  {
+    "character": "sir-aldric-knight-captain",
+    "slug": "knight",
+    "title": "The Silent Siege",
+    "opening": "The enemy left a single white horse at our gate.",
+    "choices": [
+      {
+        "action": "Mount it",
+        "reply": "It kneels before the stable boy."
+      },
+      {
+        "action": "Read the saddle",
+        "reply": "A surrender is signed in frost."
+      },
+      {
+        "action": "Open the gate",
+        "reply": "An invisible army exhales."
+      }
+    ]
+  },
+  {
+    "character": "dr-voss-mad-scientist",
+    "slug": "laboratory",
+    "title": "The Sixth Minute",
+    "opening": "Every experiment ends five minutes before it begins.",
+    "choices": [
+      {
+        "action": "Start a timer",
+        "reply": "It counts your pulse instead."
+      },
+      {
+        "action": "Cancel the trial",
+        "reply": "A future lab report disappears."
+      },
+      {
+        "action": "Send a note",
+        "reply": "It returns covered in apologies."
+      }
+    ]
+  },
+  {
+    "character": "marco-cafe-owner",
+    "slug": "cafe",
+    "title": "The Unclaimed Cup",
+    "opening": "A stranger prepaid for your coffee twenty years ago.",
+    "choices": [
+      {
+        "action": "Taste it",
+        "reply": "It tastes like your childhood kitchen."
+      },
+      {
+        "action": "Read the receipt",
+        "reply": "The signature matches yours."
+      },
+      {
+        "action": "Wait for them",
+        "reply": "The door opens to falling snow in June."
+      }
+    ]
+  },
+  {
+    "character": "luna-idol-trainee",
+    "slug": "idol",
+    "title": "Encore at Dawn",
+    "opening": "Our missing singer’s voice comes through an unplugged mic.",
+    "choices": [
+      {
+        "action": "Sing harmony",
+        "reply": "She whispers the backstage code."
+      },
+      {
+        "action": "Follow the cable",
+        "reply": "It ends beneath the front row."
+      },
+      {
+        "action": "Ask the crowd",
+        "reply": "Everyone points to you."
+      }
+    ]
+  },
+  {
+    "character": "isekai-guide-goddess",
+    "slug": "isekai",
+    "title": "The Wrong Portal",
+    "opening": "I sent you to the wrong world. Refunds take a century.",
+    "choices": [
+      {
+        "action": "Demand a quest",
+        "reply": "Your first task is to rescue me."
+      },
+      {
+        "action": "Try another door",
+        "reply": "A dragon requests your passport."
+      },
+      {
+        "action": "Stay here",
+        "reply": "Then you inherit the local curse."
+      }
+    ]
+  },
+  {
+    "character": "professor-lumen-hart",
+    "slug": "wizard",
+    "title": "The Unwritten Exam",
+    "opening": "Your final spell must erase one rule of magic.",
+    "choices": [
+      {
+        "action": "Erase gravity",
+        "reply": "The school rises above the clouds."
+      },
+      {
+        "action": "Erase time",
+        "reply": "Your graduation arrives before breakfast."
+      },
+      {
+        "action": "Erase the exam",
+        "reply": "The parchment starts grading me."
+      }
+    ]
+  }
+]

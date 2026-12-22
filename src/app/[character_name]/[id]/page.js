@@ -1,5 +1,6 @@
 "use client";
 
+import {track} from "@/components/public/Traffic";
 import { Button } from "@astryxdesign/core/Button";
 import { ButtonGroup } from "@astryxdesign/core/ButtonGroup";
 import { Dialog } from "@astryxdesign/core/Dialog";
@@ -246,6 +247,7 @@ export default function ChatSpace({ params }) {
   // Core state
   const [activeChat, setActiveChat] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [allowAds,setAllowAds]=useState(false);
   const [sponsoredAds, setSponsoredAds] = useState({}); // assistantMessageId -> Gravity ad
   const [inputMessage, setInputMessage] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -444,7 +446,7 @@ export default function ChatSpace({ params }) {
         action: "generate",
           content: userText,
           imageUrl: userImg,
-          gravity_context: session?.user?.id
+          allowAds, gravity_context: allowAds && session?.user?.id
             ? gravityContext({ sessionId: chatId, user: { userId: session.user.id } })
             : undefined,
       }, { targetId: null });
@@ -457,6 +459,10 @@ export default function ChatSpace({ params }) {
         if (data.remainingCredits !== undefined) {
           setOverrideCredits(data.remainingCredits);
         }
+        try { if (!sessionStorage.getItem("rolelmFirstReply")) {
+          track("first_reply");
+          sessionStorage.setItem("rolelmFirstReply","1");
+        }} catch {}
         if (data.sponsored) {
           setSponsoredAds((prev) => ({ ...prev, [data.assistantMessage.id]: data.sponsored }));
         }
@@ -850,7 +856,7 @@ export default function ChatSpace({ params }) {
             </div>
             <div>
               <Heading level={1} className="text-lg font-black tracking-wider text-white">RoleLM</Heading>
-              <p className="text-[10px] text-secondary-text opacity-70 font-bold uppercase tracking-widest">
+              <p className="text-[13px] text-secondary-text opacity-70 font-bold uppercase tracking-widest">
                 Role workspace
               </p>
             </div>
@@ -863,7 +869,7 @@ export default function ChatSpace({ params }) {
 
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="flex justify-between items-center mb-3">
-            <Heading level={3} className="text-[10px] font-black uppercase tracking-wider text-secondary-text opacity-70">
+            <Heading level={3} className="text-[13px] font-black uppercase tracking-wider text-secondary-text opacity-70">
               Chat Sessions
             </Heading>
             <Button icon={<Plus className="w-3.5 h-3.5" />} label="New Story" variant="ghost" size="sm"
@@ -900,7 +906,7 @@ export default function ChatSpace({ params }) {
                   </div>
                   <div className="overflow-hidden flex-1">
                     <Heading level={4} className="font-semibold text-xs truncate leading-snug">{c.character.name}</Heading>
-                    <p className="text-[10px] text-secondary-text opacity-70 truncate">{c.title || "Active Story Thread"}</p>
+                    <p className="text-[13px] text-secondary-text opacity-70 truncate">{c.title || "Active Story Thread"}</p>
                   </div>
                 </button>
               );
@@ -932,7 +938,7 @@ export default function ChatSpace({ params }) {
               )}
               <div className="overflow-hidden">
                 <p className="text-xs font-bold text-white truncate">{session?.user?.name || "User"}</p>
-                <p className="text-[10px] text-secondary-text opacity-70 truncate">{session?.user?.email || ""}</p>
+                <p className="text-[13px] text-secondary-text opacity-70 truncate">{session?.user?.email || ""}</p>
               </div>
             </div>
             <Button icon={<LogOut className="w-4 h-4" />} isIconOnly label="Log Out" variant="secondary" size="sm" onClick={() => signOut()}/>
@@ -964,7 +970,7 @@ export default function ChatSpace({ params }) {
                 <Heading level={2} className="text-sm font-bold text-white leading-tight">
                   {activeChat?.character?.name || "Roleplay"}
                 </Heading>
-                <p className="text-[10px] text-secondary-text opacity-70 truncate max-w-xs">
+                <p className="text-[13px] text-secondary-text opacity-70 truncate max-w-xs">
                   {activeChat?.character?.description || "Roleplay Partner"}
                 </p>
               </div>
@@ -1014,7 +1020,7 @@ export default function ChatSpace({ params }) {
 
                     {/* Bubble Content */}
                     <div className="space-y-1 flex-1 min-w-0">
-                      <div className={`flex items-center gap-2 text-[10px] text-secondary-text opacity-70 ${isUser ? "justify-end" : "justify-start"}`}>
+                      <div className={`flex items-center gap-2 text-[13px] text-secondary-text opacity-70 ${isUser ? "justify-end" : "justify-start"}`}>
                         <span className="font-semibold text-secondary-text">{isUser ? "You" : activeChat?.character?.name || "AI"}</span>
                         <span>•</span>
                         <span>{new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
@@ -1078,7 +1084,7 @@ export default function ChatSpace({ params }) {
 
                         {/* Swipe navigation for assistant turns */}
                         {!isUser && (
-                          <div className="mt-2.5 pt-2 border-t border-divider/60 flex items-center justify-between text-[11px] text-secondary-text select-none">
+                          <div className="mt-2.5 pt-2 border-t border-divider/60 flex items-center justify-between text-[13px] text-secondary-text select-none">
                             <div className="flex items-center gap-1.5">
                               {totalSwipes > 1 ? (
                                 <>
@@ -1096,7 +1102,7 @@ export default function ChatSpace({ params }) {
 
                                     title={swipeLoading[m.id] === "prev" ? "Loading previous response..." : "Previous version"}
                                   />
-                                  <span className="font-mono text-[10px] text-secondary-text font-semibold px-1 flex items-center gap-1">
+                                  <span className="font-mono text-[13px] text-secondary-text font-semibold px-1 flex items-center gap-1">
                                     {swipeLoading[m.id] === "generate" ? (
                                       <>
                                         <span>{currentSwipeNum} / {totalSwipes}</span>
@@ -1148,7 +1154,7 @@ export default function ChatSpace({ params }) {
                               />
                             </div>
                             {m.editedAt && (
-                              <span className="text-[10px] italic text-secondary-text opacity-70">
+                              <span className="text-[13px] italic text-secondary-text opacity-70">
                                 (edited)
                               </span>
                             )}
@@ -1227,13 +1233,13 @@ export default function ChatSpace({ params }) {
                         ]}
                       />
                     ) : (
-                      <p className="text-[11px] text-secondary-text leading-relaxed">
+                      <p className="text-[13px] text-secondary-text leading-relaxed">
                         Replies use GPT-4o mini. Add your own API key to choose a different model.
                       </p>
                     )}
 
                     <div>
-                      <div className="flex justify-between mb-1.5 text-[11px] text-secondary-text">
+                      <div className="flex justify-between mb-1.5 text-[13px] text-secondary-text">
                         <span>Temperature</span>
                         <span className="font-mono text-primary-text">{Number(temperature).toFixed(2)}</span>
                       </div>
@@ -1241,7 +1247,7 @@ export default function ChatSpace({ params }) {
                     </div>
 
                     <div>
-                      <div className="flex justify-between mb-1.5 text-[11px] text-secondary-text">
+                      <div className="flex justify-between mb-1.5 text-[13px] text-secondary-text">
                         <span>Max reply tokens</span>
                         <span className="font-mono text-primary-text">{maxTokens}</span>
                       </div>
@@ -1260,7 +1266,7 @@ export default function ChatSpace({ params }) {
                       <div className="flex items-center justify-between gap-3">
                         <div>
                           <span className="text-xs font-semibold text-primary-text block">Reasoning</span>
-                          <span className="text-[10px] text-secondary-text">Only for models that support it, like DeepSeek R1</span>
+                          <span className="text-[13px] text-secondary-text">Only for models that support it, like DeepSeek R1</span>
                         </div>
                         <Switch label="Reasoning" isLabelHidden value={Boolean(reasoning)} onChange={setReasoning} />
                       </div>
@@ -1327,6 +1333,7 @@ export default function ChatSpace({ params }) {
               onSubmit={handleSendMessage}
               className="relative bg-bg-card border border-divider rounded-2xl p-2.5 shadow-xl flex flex-col gap-2"
             >
+              {!session?.user?.isApiKeyUser && <div className="text-xs text-secondary-text"><label><input type="checkbox" checked={allowAds} onChange={e=>setAllowAds(e.target.checked)}/> Share recent messages with Gravity for contextual ads</label> · <a href="/privacy" target="_blank" className="underline">Privacy</a></div>}
               {/* Attached thumbnail */}
               {attachedImages.length > 0 && (
                 <div className="flex gap-2 p-1 overflow-x-auto">
@@ -1430,15 +1437,15 @@ export default function ChatSpace({ params }) {
                 <>
                   <div className="grid grid-cols-3 gap-2">
                     <div className="p-2.5 bg-bg-page border border-divider rounded-lg text-center">
-                      <span className="text-[10px] uppercase font-bold text-secondary-text opacity-70 block">Est. Tokens</span>
+                      <span className="text-[13px] uppercase font-bold text-secondary-text opacity-70 block">Est. Tokens</span>
                       <span className="font-mono text-sm font-bold text-purple-400">~{promptPreviewData.estimatedTokens}</span>
                     </div>
                     <div className="p-2.5 bg-bg-page border border-divider rounded-lg text-center">
-                      <span className="text-[10px] uppercase font-bold text-secondary-text opacity-70 block">Active Lore</span>
+                      <span className="text-[13px] uppercase font-bold text-secondary-text opacity-70 block">Active Lore</span>
                       <span className="font-mono text-sm font-bold text-amber-400">{promptPreviewData.activeLoreEntriesCount} entries</span>
                     </div>
                     <div className="p-2.5 bg-bg-page border border-divider rounded-lg text-center">
-                      <span className="text-[10px] uppercase font-bold text-secondary-text opacity-70 block">Turns Buffered</span>
+                      <span className="text-[13px] uppercase font-bold text-secondary-text opacity-70 block">Turns Buffered</span>
                       <span className="font-mono text-sm font-bold text-emerald-400">{promptPreviewData.structuredTurnsCount} turns</span>
                     </div>
                   </div>
@@ -1447,8 +1454,8 @@ export default function ChatSpace({ params }) {
                     <Heading level={4} className="font-bold text-xs uppercase tracking-wider text-secondary-text">Assembled Prompt Blocks</Heading>
                     {promptPreviewData.blocks?.map((b) => (
                       <div key={b.id} className="p-3 bg-bg-page border border-divider rounded-lg space-y-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-purple-400 block">{b.title}</span>
-                        <pre className="text-[11px] font-mono text-secondary-text whitespace-pre-wrap leading-relaxed max-h-36 overflow-y-auto custom-scrollbar">
+                        <span className="text-[13px] font-bold uppercase tracking-wider text-purple-400 block">{b.title}</span>
+                        <pre className="text-[13px] font-mono text-secondary-text whitespace-pre-wrap leading-relaxed max-h-36 overflow-y-auto custom-scrollbar">
                           {b.content}
                         </pre>
                       </div>
@@ -1492,7 +1499,7 @@ export default function ChatSpace({ params }) {
               </div>
 
               <div>
-                <label className="text-[10px] font-bold uppercase tracking-wider text-secondary-text block mb-1.5">
+                <label className="text-[13px] font-bold uppercase tracking-wider text-secondary-text block mb-1.5">
                   Pinned Key Facts
                 </label>
                 <div className="space-y-1.5 mb-2 max-h-36 overflow-y-auto custom-scrollbar">

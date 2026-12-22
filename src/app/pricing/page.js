@@ -55,7 +55,7 @@ export default function Pricing() {
         <div className="text-center space-y-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/10 border border-primary/20 rounded-full mb-1">
             <FaInfoCircle className="text-primary text-xs" />
-            <span className="text-[10px] font-black text-primary uppercase tracking-widest">Pricing Plans</span>
+            <span className="text-[13px] font-black text-primary uppercase tracking-widest">Pricing Plans</span>
           </div>
           <Heading level={1} className="text-3xl sm:text-4xl font-black tracking-tight">RoleLM credit packs</Heading>
           <p className="text-xs sm:text-sm text-secondary-text max-w-lg leading-relaxed">
@@ -74,7 +74,7 @@ export default function Pricing() {
               }`}
             >
               {plan.popular && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white text-[9px] font-black uppercase px-3 py-1 rounded-full tracking-wider shadow">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white text-[12px] font-black uppercase px-3 py-1 rounded-full tracking-wider shadow">
                   Most Popular
                 </span>
               )}
@@ -91,15 +91,15 @@ export default function Pricing() {
 
                 <ul className="space-y-2 border-t border-divider/30 pt-4 text-xs font-semibold text-secondary-text">
                   <li className="flex items-center gap-2">
-                    <FaCheck className="text-primary text-[10px]" />
+                    <FaCheck className="text-primary text-[13px]" />
                     <span>{plan.credits / 2} replies</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <FaCheck className="text-primary text-[10px]" />
+                    <FaCheck className="text-primary text-[13px]" />
                     <span>Use across all your roles</span>
                   </li>
                   <li className="flex items-center gap-2">
-                    <FaCheck className="text-primary text-[10px]" />
+                    <FaCheck className="text-primary text-[13px]" />
                     <span>No subscription required</span>
                   </li>
                 </ul>

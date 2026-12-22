@@ -42,6 +42,7 @@ export const BillingService = {
 
       if (userId && credits > 0) {
         await UserService.addCredits(userId, credits);
+        console.info("rolelm",JSON.stringify({event:"credits_granted",credits,amount:session.amount_total,currency:session.currency,live:session.livemode}));
         return { success: true, userId, credits };
       }
     }

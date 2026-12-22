@@ -119,7 +119,7 @@ export default function Navbar() {
               <Link
                 key={link.name}
                 href={link.path}
-                className={`text-[13px] font-semibold transition-all relative py-1 ${
+                className={`text-[15px] font-semibold transition-all relative py-1 ${
                   isActive ? "text-primary" : "text-secondary-text hover:text-primary-text"
                 }`}
               >
@@ -144,7 +144,7 @@ export default function Navbar() {
             <div className="flex items-center">
               {/* Credit Balance indicator */}
               <div className="flex items-center h-9 border border-divider rounded-l bg-bg-page/30 overflow-hidden pr-2">
-                <span className="font-bold text-[13px] px-3 flex items-center text-primary-text gap-1">
+                <span className="font-bold text-[15px] px-3 flex items-center text-primary-text gap-1">
                   <FiDollarSign className="text-emerald-500 text-xs" />
                   {isApiKeyActive ? "∞ (API Key)" : session.user.credits !== undefined ? session.user.credits : 0}
                 </span>
@@ -202,7 +202,7 @@ export default function Navbar() {
         <div className="flex md:hidden items-center gap-2">
           {status === "authenticated" && (
             <div className="flex items-center h-8 border border-divider rounded bg-bg-page/30 px-2.5 text-xs font-bold text-primary-text gap-0.5">
-              <FiDollarSign className="text-emerald-500 text-[10px]" />
+              <FiDollarSign className="text-emerald-500 text-[13px]" />
               {isApiKeyActive ? "∞ Key" : session.user.credits !== undefined ? session.user.credits : 0}
             </div>
           )}
@@ -219,7 +219,7 @@ export default function Navbar() {
       {isOpen && (
         <div className="absolute top-full left-0 right-0 z-[200] glass-dropdown border-b border-divider shadow-2xl py-4 px-6 md:hidden animate-fade-in">
           <nav className="flex flex-col gap-3">
-            <span className="text-[10px] uppercase font-bold text-secondary-text tracking-widest mb-1">Navigation</span>
+            <span className="text-[13px] uppercase font-bold text-secondary-text tracking-widest mb-1">Navigation</span>
             {navLinks.map((link) => (
               <Link
                 key={link.name}

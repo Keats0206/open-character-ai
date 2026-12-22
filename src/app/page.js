@@ -10,6 +10,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useSession, signIn, signOut } from "next-auth/react";
+import { startChat } from "@/components/StartChatButton";
 import Link from "next/link";
 import {
   Search,
@@ -22,7 +23,6 @@ import {
   Loader2,
   Menu,
   Upload,
-  Download,
   BookOpen,
   Sparkles,
 } from "lucide-react";
@@ -47,22 +47,6 @@ export default function HomeDashboard() {
   const [isImporting, setIsImporting] = useState(false);
   const importFileRef = useRef(null);
 
-  // Create Character Modal states
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [newChar, setNewChar] = useState({
-    name: "",
-    avatar: "🤖",
-    profile_url: "",
-    description: "",
-    personality: "",
-    systemPrompt: "",
-    greeting: "",
-    scenario: "",
-    exampleDialogue: "",
-    alternateGreetings: "",
-    is_public: true,
-  });
-  const [isCreating, setIsCreating] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -99,62 +83,9 @@ export default function HomeDashboard() {
       return;
     }
     try {
-      const res = await fetch("/api/chats", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ character_id: characterId }),
-      });
-      const data = await res.json();
-      if (data.chat) {
-        const slug = characterName.toLowerCase().replace(/ /g, "-");
-        router.push(`/${slug}/${data.chat.id}`);
-      }
+      await startChat({ characterId, characterName, router });
     } catch (err) {
       console.error("Failed to instantiate chat thread", err);
-    }
-  };
-
-  const handleCreateCharacter = async (e) => {
-    e.preventDefault();
-    if (authStatus !== "authenticated") {
-      signIn("google");
-      return;
-    }
-    try {
-      setIsCreating(true);
-      const res = await fetch("/api/characters", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...newChar,
-          alternateGreetings: newChar.alternateGreetings
-            ? newChar.alternateGreetings.split("\n").filter(Boolean)
-            : [],
-        }),
-      });
-      const data = await res.json();
-      if (data.character) {
-        setCharacters((prev) => [...prev, data.character]);
-        setShowCreateModal(false);
-        setNewChar({
-          name: "",
-          avatar: "🤖",
-          profile_url: "",
-          description: "",
-          personality: "",
-          systemPrompt: "",
-          greeting: "",
-          scenario: "",
-          exampleDialogue: "",
-          alternateGreetings: "",
-          is_public: true,
-        });
-        await handleStartChat(data.character.id, data.character.name);
-      }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsCreating(false);
     }
   };
 
@@ -206,15 +137,6 @@ export default function HomeDashboard() {
       }
     };
     reader.readAsText(file);
-  };
-
-  const handleExportCharacter = async (e, charId, charName) => {
-    e.stopPropagation();
-    try {
-      window.open(`/api/characters/${charId}/export`, "_blank");
-    } catch (err) {
-      console.error("Export error", err);
-    }
   };
 
   const executeUpgrade = () => {
@@ -277,7 +199,7 @@ export default function HomeDashboard() {
             <Button icon={<Plus className="w-3.5 h-3.5" />} label="Create" variant="primary" size="sm"
               onClick={() => {
                 setShowSidebar(false);
-                setShowCreateModal(true);
+                router.push("/create");
               }}
             />
             <Button icon={<Upload className="w-3.5 h-3.5" />} label="Import Card" variant="secondary" size="sm"
@@ -290,7 +212,7 @@ export default function HomeDashboard() {
 
           {/* RECENT CONVERSATIONS LIST */}
           <div className="flex-1 overflow-y-auto mt-2 space-y-1 pr-1 custom-scrollbar">
-            <span className="text-[10px] font-bold text-secondary-text uppercase tracking-wider px-2">
+            <span className="text-[13px] font-bold text-secondary-text uppercase tracking-wider px-2">
               Recent Chats
             </span>
             {recentCharacters.length === 0 && !loading && (
@@ -321,7 +243,7 @@ export default function HomeDashboard() {
                   )}
                 </div>
                 <div className="overflow-hidden">
-                  <Heading level={4} className="font-semibold text-[13px] truncate text-primary-text tracking-wide group-hover:text-white transition">
+                  <Heading level={4} className="font-semibold text-[15px] truncate text-primary-text tracking-wide group-hover:text-white transition">
                     {ch.name}
                   </Heading>
                 </div>
@@ -356,7 +278,7 @@ export default function HomeDashboard() {
                   <Heading level={4} className="font-bold text-xs truncate leading-tight text-primary-text">
                     {session.user.name || "User"}
                   </Heading>
-                  <p className="text-[10px] text-secondary-text truncate mt-0.5">
+                  <p className="text-[13px] text-secondary-text truncate mt-0.5">
                     {session.user.isApiKeyUser ? "Personal API key" : `${Math.floor(userCredits / 2)} replies left`}
                   </p>
                 </div>
@@ -386,7 +308,7 @@ export default function HomeDashboard() {
               onClick={() => setShowSidebar(true)}
             />
             <div className="min-w-0">
-              <span className="text-secondary-text text-[10px] sm:text-xs font-semibold hidden sm:block">
+              <span className="text-secondary-text text-[13px] sm:text-xs font-semibold hidden sm:block">
                 Welcome to RoleLM,
               </span>
               <Heading level={2} className="text-base sm:text-xl font-bold text-primary-text tracking-tight sm:mt-0.5 truncate max-w-[140px] sm:max-w-xs">
@@ -415,7 +337,10 @@ export default function HomeDashboard() {
                 <span>Explore roles</span>
               </Heading>
               <p className="text-xs text-secondary-text mt-0.5">
-                {authStatus === "authenticated" ? "Choose a role to start a conversation." : "Choose a role and sign in with Google for 25 free replies."}
+                {authStatus === "authenticated" ? "Choose a role to start a conversation." : "Choose a role and sign in with Google for 25 free replies."}{" "}
+                <Link href="/characters" className="font-semibold text-primary hover:underline">
+                  Browse characters</Link> · <Link href="/scenarios" className="text-primary font-semibold hover:underline">Play a story
+                </Link>
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -423,7 +348,7 @@ export default function HomeDashboard() {
                 onClick={() => setShowImportModal(true)}
               />
               <Button icon={<Plus className="w-3.5 h-3.5" />} label="Create a role" variant="primary" size="sm"
-                onClick={() => setShowCreateModal(true)}
+                onClick={() => router.push("/create")}
               />
             </div>
           </div>
@@ -456,19 +381,14 @@ export default function HomeDashboard() {
                       <Heading level={4} className="font-bold text-sm text-primary-text group-hover:text-primary transition truncate">
                         {char.name}
                       </Heading>
-                      <Button icon={<Download className="w-3.5 h-3.5" />} isIconOnly label="Export SillyTavern Character Card (JSON)" variant="ghost" size="sm"
-                        onClick={(e) => handleExportCharacter(e, char.id, char.name)}
-                        title="Export SillyTavern Character Card (JSON)"
-                        className="opacity-0 group-hover:opacity-100"
-                      />
                     </div>
-                    <p className="text-[11px] text-secondary-text line-clamp-2 mt-1 leading-snug">
+                    <p className="text-[13px] text-secondary-text line-clamp-2 mt-1 leading-snug">
                       {char.description}
                     </p>
                   </div>
 
                   <div className="flex items-center gap-1.5 mt-2">
-                    <span className="text-[10px] text-secondary-text opacity-70 font-medium truncate">
+                    <span className="text-[13px] text-secondary-text opacity-70 font-medium truncate">
                       {char.scenario ? "Includes a scene" : "Open conversation"}
                     </span>
                   </div>
@@ -518,14 +438,14 @@ export default function HomeDashboard() {
                 <span className="text-xs font-bold text-primary-text">
                   Click to choose a .json card file
                 </span>
-                <span className="text-[10px] text-secondary-text">
+                <span className="text-[13px] text-secondary-text">
                   Supports SillyTavern V2 and V3 spec
                 </span>
               </button>
 
               <div className="relative flex py-1 items-center">
                 <div className="flex-grow border-t border-divider/40"></div>
-                <span className="flex-shrink mx-4 text-[10px] uppercase font-bold text-secondary-text">
+                <span className="flex-shrink mx-4 text-[13px] uppercase font-bold text-secondary-text">
                   Or Paste JSON Text
                 </span>
                 <div className="flex-grow border-t border-divider/40"></div>
@@ -556,151 +476,6 @@ export default function HomeDashboard() {
       )}
 
       {/* 4. CREATE CHARACTER MODAL */}
-      {showCreateModal && (
-        <Dialog isOpen={showCreateModal} onOpenChange={setShowCreateModal} aria-label="Create a role" width={544}>
-          <div className="bg-bg-card border border-divider/50 rounded-xl w-full max-w-lg overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
-            <div className="p-4 border-b border-divider/50 flex justify-between items-center bg-bg-page/40">
-              <Heading level={3} className="font-bold text-base text-primary-text">
-                Create a role
-              </Heading>
-              <Button icon={<X className="w-4 h-4" />} isIconOnly label="Close" variant="secondary" size="sm"
-                onClick={() => setShowCreateModal(false)}
-              />
-            </div>
-
-            <form
-              onSubmit={handleCreateCharacter}
-              className="p-6 overflow-y-auto space-y-4 custom-scrollbar"
-            >
-              <div className="grid grid-cols-4 gap-3">
-                <div className="col-span-3 space-y-1.5">
-                  <TextInput label="Name"
-                    isRequired
-                    value={newChar.name}
-                    onChange={(value) =>
-                      setNewChar({ ...newChar, name: value })}
-                    type="text"
-
-                    placeholder="e.g. Jax"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <TextInput label="Emoji"
-                    isRequired
-                    value={newChar.avatar}
-                    onChange={(value) =>
-                      setNewChar({ ...newChar, avatar: value })}
-                    type="text"
-
-                    placeholder="🤖"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <TextInput label="Image URL (Optional)"
-                  value={newChar.profile_url}
-                  onChange={(value) =>
-                    setNewChar({ ...newChar, profile_url: value })}
-                  type="text"
-
-                  placeholder="https://example.com/image.png"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <TextInput label="Short Description"
-                  isRequired
-                  value={newChar.description}
-                  onChange={(value) =>
-                    setNewChar({ ...newChar, description: value })}
-                  type="text"
-
-                  placeholder="A brief tagline shown in the role library."
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <TextInput label="Personality Traits"
-                  isRequired
-                  value={newChar.personality}
-                  onChange={(value) =>
-                    setNewChar({ ...newChar, personality: value })}
-                  type="text"
-
-                  placeholder="e.g. Curious, philosophical, witty, protective."
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <TextInput label="Roleplay Scenario / Setting (Optional)"
-                  value={newChar.scenario}
-                  onChange={(value) =>
-                    setNewChar({ ...newChar, scenario: value })}
-                  type="text"
-
-                  placeholder="e.g. Trapped on a space station, exploring ancient ruins..."
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <TextArea label="Opening Greeting"
-                  isRequired
-                  value={newChar.greeting}
-                  onChange={(value) =>
-                    setNewChar({ ...newChar, greeting: value })}
-
-                  placeholder="The very first message they send when someone starts a chat."
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <TextArea label="Alternate Greetings (Optional, one per line)"
-                  value={newChar.alternateGreetings}
-                  onChange={(value) =>
-                    setNewChar({ ...newChar, alternateGreetings: value })}
-
-                  placeholder="Alternate start greetings for new stories..."
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <TextArea label="Example Dialogue (Optional)"
-                  value={newChar.exampleDialogue}
-                  onChange={(value) =>
-                    setNewChar({ ...newChar, exampleDialogue: value })}
-
-                  placeholder="<START>&#10;{{user}}: Hello!&#10;{{char}}: *smiles warmly* Good to meet you."
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <TextArea label="System Prompt (AI Directives)"
-                  isRequired
-                  value={newChar.systemPrompt}
-                  onChange={(value) =>
-                    setNewChar({ ...newChar, systemPrompt: value })}
-
-                  placeholder="You are [Name]. Stay in character. Speak in first person..."
-                />
-              </div>
-
-              <div className="pt-2 flex justify-end gap-3">
-                <Button label="Cancel" variant="secondary" size="sm"
-                  type="button"
-                  onClick={() => setShowCreateModal(false)}
-                />
-                <Button label="Save role" variant="primary" size="sm"
-                  type="submit"
-                  isLoading={isCreating}
-                  isDisabled={isCreating}
-                />
-              </div>
-            </form>
-          </div>
-        </Dialog>
-      )}
-
       {/* 5. PREMIUM PAYMENT / UPGRADE MODAL */}
       {showUpgradeModal && (
         <Dialog isOpen={showUpgradeModal} onOpenChange={setShowUpgradeModal} aria-label="Credit packs" width={544}>
@@ -710,7 +485,7 @@ export default function HomeDashboard() {
               <div className="h-16 w-16 bg-amber-500/10 border border-amber-500/30 rounded-full flex items-center justify-center text-4xl mx-auto mb-4 animate-bounce">
                 👑
               </div>
-              <span className="px-3.5 py-1 text-[10px] uppercase font-black tracking-widest text-amber-500 bg-amber-950/30 rounded-full border border-amber-800/40 shadow-inner">
+              <span className="px-3.5 py-1 text-[13px] uppercase font-black tracking-widest text-amber-500 bg-amber-950/30 rounded-full border border-amber-800/40 shadow-inner">
                 RoleLM credits
               </span>
               <Heading level={3} className="font-black text-2xl mt-4 mb-2 text-primary-text tracking-tight">

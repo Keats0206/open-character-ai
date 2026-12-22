@@ -1,5 +1,6 @@
 "use client";
 
+import {track} from "@/components/public/Traffic";
 import { Badge } from "@astryxdesign/core/Badge";
 
 import { useEffect, useRef } from "react";
@@ -15,7 +16,7 @@ export default function SponsoredCard({ ad }) {
     const observer = new IntersectionObserver(
       (entries) => {
         if (!fired.current && entries.some((e) => e.isIntersecting)) {
-          fired.current = true;
+          fired.current = true;track("ad_visible");
           fetch(ad.impUrl, { mode: "no-cors", keepalive: true }).catch(() => {});
           observer.disconnect();
         }
@@ -42,7 +43,7 @@ export default function SponsoredCard({ ad }) {
         <img src={ad.favicon} alt="" className="h-4 w-4 mt-0.5 rounded shrink-0" />
       ) : null}
       <div className="min-w-0 space-y-0.5">
-        <div className="flex items-center gap-2 text-[10px] uppercase tracking-wide text-secondary-text opacity-70">
+        <div className="flex items-center gap-2 text-[13px] uppercase tracking-wide text-secondary-text opacity-70">
           <Badge label="Sponsored" />
           {ad.brandName && <span className="normal-case tracking-normal">· {ad.brandName}</span>}
         </div>

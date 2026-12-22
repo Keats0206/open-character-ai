@@ -66,6 +66,7 @@ export const authOptions = {
       }
     }),
   ],
+  events: {async signIn({isNewUser}) { console.info("rolelm", JSON.stringify({event:"sign_in",isNewUser})); }},
   callbacks: {
     async jwt({ token, user, trigger, session }) {
       if (user) {

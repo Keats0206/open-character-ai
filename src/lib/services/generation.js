@@ -201,7 +201,7 @@ export class GenerationService {
     }
 
     try {
-      let completedText;
+      let completedText, usageJson;
       if (isUsingCustomKey) {
         completedText = await generateWithMuApi({
           apiKey: customApiKey.trim(), imageUrl, prompt, systemPrompt, model,
@@ -233,6 +233,11 @@ export class GenerationService {
               throw part.error instanceof Error ? part.error : new Error(String(part.error));
             }
           }
+          const usage = await result.usage;
+          const input=usage.inputTokens, output=usage.outputTokens;
+          const rates=process.env.ROLELM_RATE_MODEL===model ? [Number(process.env.ROLELM_INPUT_USD_M),Number(process.env.ROLELM_OUTPUT_USD_M)] : [];
+          const usd=(input*rates[0]+output*rates[1])/1e6;
+          usageJson=JSON.stringify({model,input,output,estimatedUsd:Number.isFinite(usd)?usd:null});
         } catch (err) {
           console.error("[OPENAI_GENERATION_ERROR]", err?.statusCode ?? "", err?.message, err?.responseBody ?? "");
           throw new Error("OpenAI could not complete this reply.");
@@ -244,7 +249,7 @@ export class GenerationService {
       await prisma.generationRun.update({
         where: { id: generationRun.id },
         data: {
-          status: "succeeded",
+          status: "succeeded",usageJson,
           completedAt: new Date(),
         },
       });

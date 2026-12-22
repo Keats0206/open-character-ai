@@ -97,14 +97,14 @@ function LoginContent() {
               onClick={() => signIn("google", { callbackUrl: next })}
               className="w-full"
             />
-            <p className="text-[11px] text-center text-secondary-text">
+            <p className="text-[13px] text-center text-secondary-text">
               No payment details needed. Your conversations are saved to your account.
             </p>
           </div>
         ) : (
           <form onSubmit={handleApiKeyLogin} className="space-y-4 pt-2">
             <div className="space-y-1.5">
-              <label className="block text-[11px] uppercase font-bold text-secondary-text tracking-wider">
+              <label className="block text-[13px] uppercase font-bold text-secondary-text tracking-wider">
                 MuAPI Key
               </label>
               <div className="relative">
@@ -120,7 +120,7 @@ function LoginContent() {
                   href="https://muapi.ai"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[10px] text-primary hover:underline font-semibold"
+                  className="text-[13px] text-primary hover:underline font-semibold"
                 >
                   Get API Key from MuAPI →
                 </a>
@@ -135,7 +135,7 @@ function LoginContent() {
               className="w-full"
             />
 
-            <p className="text-[11px] text-center text-amber-400/90 font-medium">
+            <p className="text-[13px] text-center text-amber-400/90 font-medium">
               ⚡ Chat with AI characters using your API key. 0 website credits required!
             </p>
           </form>
