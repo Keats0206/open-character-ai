@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
+import { CREDITS_ENABLED } from "@/lib/flags";
 import { BillingService } from "@/lib/services/billing";
 
 export async function POST(req) {
+  if (!CREDITS_ENABLED) return NextResponse.json({ error: "Credit packs are not available yet." }, { status: 404 });
   try {
     const session = await getServerSession(authOptions);
     if (!session || !session.user) {

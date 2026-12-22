@@ -4,6 +4,8 @@ import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { CREDITS_ENABLED } from "@/lib/flags";
 
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
@@ -21,7 +23,12 @@ const PLANS = [
   { id: "business", name: "Business Pack", price: "$50", credits: 2000, description: "Maximum value pack for agency workflows and large volume generations." }
 ];
 
-export default function Pricing() {
+export default function PricingPage() {
+  if (!CREDITS_ENABLED) redirect("/");
+  return <Pricing />;
+}
+
+function Pricing() {
   const { data: session, status } = useSession();
   const [loadingPlan, setLoadingPlan] = useState(null);
 

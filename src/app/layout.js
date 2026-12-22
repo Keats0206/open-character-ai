@@ -1,5 +1,6 @@
 import "./globals.css";
 import { Providers } from "./providers";
+import VercelAnalytics from "@/components/public/VercelAnalytics";
 import Analytics from "@/components/public/Analytics";
 import { SITE_URL } from "@/lib/site";
 
@@ -19,6 +20,7 @@ export default function RootLayout({ children }) {
           <main className="relative z-10 flex-1 flex flex-col">{children}</main>
         </Providers>
         <Analytics />
+        <VercelAnalytics />
       </body>
     </html>
   );

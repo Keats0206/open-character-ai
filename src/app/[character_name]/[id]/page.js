@@ -17,6 +17,7 @@ import SponsoredCard from "@/components/SponsoredCard";
 import ChatNotice, { AdsSwitch, readNotice, saveAds, saveNotice } from "@/components/ChatNotice";
 import { useRouter } from "next/navigation";
 import { useSession, signIn, signOut } from "next-auth/react";
+import { CREDITS_ENABLED } from "@/lib/flags";
 import Link from "next/link";
 import {
   Sparkles,
@@ -936,9 +937,9 @@ export default function ChatSpace({ params }) {
               <span className="text-xs font-bold text-secondary-text">{usesPersonalKey ? "Personal API key" : "Replies left"}</span>
               <span className="text-xs font-mono font-bold text-primary">{usesPersonalKey ? "" : repliesLeft ?? "…"}</span>
             </div>
-            <Button label="+ Top up" variant="secondary" size="sm"
+            {CREDITS_ENABLED && <Button label="+ Top up" variant="secondary" size="sm"
               onClick={() => router.push("/pricing")}
-            />
+            />}
           </div>
 
           <div className="flex items-center justify-between">
@@ -1355,7 +1356,7 @@ export default function ChatSpace({ params }) {
             {outOfReplies && (
               <p role="status" className="mb-2 text-sm text-secondary-text">
                 You’ve used today’s free replies. More arrive at midnight UTC, and your conversation is saved.{" "}
-                <Link href="/pricing" className="text-primary underline">Keep going with credits</Link>
+                {CREDITS_ENABLED && <Link href="/pricing" className="text-primary underline">Keep going with credits</Link>}
               </p>
             )}
             {/* MESSAGE INPUT BOX */}

@@ -11,6 +11,7 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useSession, signIn, signOut } from "next-auth/react";
 import { startChat } from "@/components/StartChatButton";
+import { CREDITS_ENABLED } from "@/lib/flags";
 import Link from "next/link";
 import {
   Search,
@@ -254,10 +255,10 @@ export default function HomeDashboard() {
 
         {/* BOTTOM UPGRADE CAPSULE */}
         <div className="mt-4 pt-4 border-t border-divider/50">
-          <Button icon={<Sparkles className="w-3.5 h-3.5" />} label="View credit packs" variant="secondary" size="sm"
+          {CREDITS_ENABLED && <Button icon={<Sparkles className="w-3.5 h-3.5" />} label="View credit packs" variant="secondary" size="sm"
             onClick={() => router.push("/pricing")}
             className="w-full mb-4"
-          />
+          />}
 
           {/* DYNAMIC USER SECTION */}
           {authStatus === "authenticated" && session?.user ? (

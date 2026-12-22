@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import { IoClose, IoMenu } from "react-icons/io5";
 import { FiMoon, FiSun, FiLogOut, FiDollarSign, FiPlus, FiUser, FiKey, FiCheck, FiX, FiTrash2 } from "react-icons/fi";
 import config from "@/lib/config";
+import { CREDITS_ENABLED } from "@/lib/flags";
 import toast from "react-hot-toast";
 
 export default function Navbar() {
@@ -34,7 +35,7 @@ export default function Navbar() {
 
   const navLinks = [
     { name: "Explore roles", path: "/" },
-    { name: "Credit packs", path: "/pricing" },
+    ...(CREDITS_ENABLED ? [{ name: "Credit packs", path: "/pricing" }] : []),
   ];
 
   const handleSaveApiKey = async (e) => {
@@ -148,7 +149,7 @@ export default function Navbar() {
                   <FiDollarSign className="text-emerald-500 text-xs" />
                   {isApiKeyActive ? "∞ (API Key)" : session.user.credits !== undefined ? session.user.credits : 0}
                 </span>
-                {!isApiKeyActive && (
+                {!isApiKeyActive && CREDITS_ENABLED && (
                   <Link
                     href="/pricing"
                     className="flex items-center justify-center w-5 h-5 rounded hover:bg-bg-card text-secondary-text transition-colors"

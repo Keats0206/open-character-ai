@@ -32,6 +32,10 @@ export default function Privacy() {
           moderation service.
         </p>
         <p>
+          Vercel Web Analytics counts visits and referrers on public pages. Chat
+          pages are not included.
+        </p>
+        <p>
           We use Google Analytics to count visits and actions such as starting
           a story or reaching the daily limit. It never receives message text
           or chat addresses. Analytics cookies are off by default in the EEA,
