@@ -22,7 +22,7 @@ export default function Navbar() {
   const [apiKeyInput, setApiKeyInput] = useState("");
   const [savingKey, setSavingKey] = useState(false);
 
-  const appName = config?.appName || "MuseGen";
+  const appName = config?.appName || "RoleLM";
   const logoLetter = appName.trim().charAt(0).toUpperCase();
 
   const isApiKeyActive = Boolean(session?.user?.customApiKey);

@@ -97,7 +97,7 @@ async function draftCharacter(brief) {
     output: Output.object({ schema: draftSchema }),
     temperature: 0.9,
     system:
-      "You write original characters for MuseGen, a safe-for-work AI roleplay site. Characters must be completely original: never reference, imitate or name existing franchises, studios, real people or copyrighted characters. Write vivid, specific, human copy. Avoid clichés like 'embark', 'delve', 'tapestry', 'realm of'.",
+      "You write original characters for RoleLM, a safe-for-work AI roleplay site. Characters must be completely original: never reference, imitate or name existing franchises, studios, real people or copyrighted characters. Write vivid, specific, human copy. Avoid clichés like 'embark', 'delve', 'tapestry', 'realm of'.",
     prompt: `Create the character card and page copy.
 
 Name: ${brief.name}

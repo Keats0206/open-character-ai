@@ -67,7 +67,7 @@ export default function Pricing() {
             <FaInfoCircle className="text-primary text-xs" />
             <span className="text-[13px] font-black text-primary uppercase tracking-widest">Pricing Plans</span>
           </div>
-          <Heading level={1} className="text-3xl sm:text-4xl font-black tracking-tight">MuseGen credit packs</Heading>
+          <Heading level={1} className="text-3xl sm:text-4xl font-black tracking-tight">RoleLM credit packs</Heading>
           <p className="text-xs sm:text-sm text-secondary-text max-w-lg leading-relaxed">
             Google accounts get free replies every day, supported by ads. Credits keep you going after that, with no ads on those replies. Each one uses 2 credits.
           </p>

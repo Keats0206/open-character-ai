@@ -5,8 +5,8 @@ import { SITE_URL } from "@/lib/site";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "MuseGen | AI Roleplay",
-  description: "Choose a role, set the scene, and start a conversation. Create your own AI roles or explore the MuseGen library.",
+  title: "RoleLM | AI Roleplay",
+  description: "Choose a role, set the scene, and start a conversation. Create your own AI roles or explore the RoleLM library.",
 };
 
 export default function RootLayout({ children }) {

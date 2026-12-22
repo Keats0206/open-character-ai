@@ -45,7 +45,7 @@ export default function ChatNotice({ isOpen, onClose, onAccept, adsAvailable, al
         {adsAvailable && (
           <>
             <p>
-              Free replies on MuseGen are supported by ads. To choose them, we share up to four recent messages,
+              Free replies on RoleLM are supported by ads. To choose them, we share up to four recent messages,
               account and chat identifiers, and device details with our ad partner, Gravity. Ads are always labeled.
             </p>
             <AdsSwitch value={allowAds} onChange={onAdsChange} />
@@ -53,7 +53,7 @@ export default function ChatNotice({ isOpen, onClose, onAccept, adsAvailable, al
           </>
         )}
         <p>
-          Characters are AI, and MuseGen is for adults only.{" "}
+          Characters are AI, and RoleLM is for adults only.{" "}
           <a href="/privacy" target="_blank" className="underline">Privacy</a>
         </p>
         <div className="flex gap-3">

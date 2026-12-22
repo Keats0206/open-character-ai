@@ -111,7 +111,7 @@ export default async function CharacterPage({ params }) {
         {/* Sample conversation */}
         <section className="mt-10">
           <h2 className="text-lg font-bold">Sample conversation</h2>
-          <p className="mt-1 text-xs text-secondary-text">A real chat with {c.name} on MuseGen. Yours will go wherever you take it.</p>
+          <p className="mt-1 text-xs text-secondary-text">A real chat with {c.name} on RoleLM. Yours will go wherever you take it.</p>
           <ol className="mt-4 space-y-3 rounded-xl border border-divider/50 bg-bg-card/60 p-4 sm:p-6">
             {c.sampleChat.map((m, i) => (
               <li key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>

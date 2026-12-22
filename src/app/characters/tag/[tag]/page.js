@@ -16,7 +16,7 @@ export async function generateMetadata({ params }) {
   const hub = getHub(tag);
   if (!hub) return {};
   return {
-    title: { absolute: `${hub.title} | MuseGen` },
+    title: { absolute: `${hub.title} | RoleLM` },
     description: hub.description,
     alternates: { canonical: `/characters/tag/${hub.tag}` },
     openGraph: { title: hub.title, description: hub.description, url: `/characters/tag/${hub.tag}` },

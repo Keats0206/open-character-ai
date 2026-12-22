@@ -7,10 +7,10 @@ export const HUBS = [
     name: "Anime",
     title: "Anime AI Chat: Talk to Original Anime Characters",
     description:
-      "Chat with original anime-style AI characters: tsundere classmates, rivals, magical girls, ninjas and more. Free to start on MuseGen.",
+      "Chat with original anime-style AI characters: tsundere classmates, rivals, magical girls, ninjas and more. Free to start on RoleLM.",
     keyword: "anime ai chat",
     intro: [
-      "Anime roleplay works best when a character has a clear archetype and a scene to play in. Every character here is an original creation, written for MuseGen, with a defined personality, a starting scenario and a sample conversation so you know what to expect before you start.",
+      "Anime roleplay works best when a character has a clear archetype and a scene to play in. Every character here is an original creation, written for RoleLM, with a defined personality, a starting scenario and a sample conversation so you know what to expect before you start.",
       "You'll find the familiar archetypes: the tsundere who insists she doesn't care, the deadpan student council president, the hot-blooded rival who challenges you to everything, the overprotective childhood friend. There are also fantasy picks like a nine-tailed fox spirit and a goddess who reincarnated you by mistake.",
       "Pick a character, read their sample chat, and start a conversation. Your story is saved, so you can come back to it later.",
     ],
