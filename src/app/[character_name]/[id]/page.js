@@ -14,6 +14,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { useState, useEffect, useRef, use, Fragment } from "react";
 import { gravityContext } from "@gravity-ai/api";
 import SponsoredCard from "@/components/SponsoredCard";
+import { HOSTED_MODEL_NAME, isHostedModel } from "@/lib/models";
 import ChatNotice, { AdsSwitch, readNotice, saveAds, saveNotice } from "@/components/ChatNotice";
 import { useRouter } from "next/navigation";
 import { useSession, signIn, signOut } from "next-auth/react";
@@ -372,7 +373,7 @@ export default function ChatSpace({ params }) {
           if (data.chat) {
             setActiveChat(data.chat);
             if (data.chat.settings) {
-              if (data.chat.settings.model && data.chat.settings.model !== "gpt-4o-mini") setModel(data.chat.settings.model);
+              if (data.chat.settings.model && !isHostedModel(data.chat.settings.model)) setModel(data.chat.settings.model);
               if (data.chat.settings.temperature !== undefined) setTemperature(data.chat.settings.temperature);
               if (data.chat.settings.maxTokens !== undefined) setMaxTokens(data.chat.settings.maxTokens);
               if (data.chat.settings.reasoning !== undefined) setReasoning(data.chat.settings.reasoning);
@@ -1231,12 +1232,14 @@ export default function ChatSpace({ params }) {
                   value={maxTokens}
                   onChange={setMaxTokens}
                 />
-                <PresetPicker
-                  title="Creativity"
-                  options={CREATIVITY_PRESETS}
-                  value={temperature}
-                  onChange={setTemperature}
-                />
+                {usesPersonalKey && (
+                  <PresetPicker
+                    title="Creativity"
+                    options={CREATIVITY_PRESETS}
+                    value={temperature}
+                    onChange={setTemperature}
+                  />
+                )}
 
                 {adsAvailable && <AdsSwitch value={adsOn} onChange={changeAds} />}
 
@@ -1261,17 +1264,17 @@ export default function ChatSpace({ params }) {
                       />
                     ) : (
                       <p className="text-[13px] text-secondary-text leading-relaxed">
-                        Replies use GPT-4o mini. Add your own API key to choose a different model.
+                        Replies use {HOSTED_MODEL_NAME}. Add your own API key to choose a different model.
                       </p>
                     )}
 
-                    <div>
+                    {usesPersonalKey && <div>
                       <div className="flex justify-between mb-1.5 text-[13px] text-secondary-text">
                         <span>Temperature</span>
                         <span className="font-mono text-primary-text">{Number(temperature).toFixed(2)}</span>
                       </div>
                       <Slider label="Temperature" isLabelHidden min={0.1} max={2.0} step={0.05} value={temperature} onChange={setTemperature} />
-                    </div>
+                    </div>}
 
                     <div>
                       <div className="flex justify-between mb-1.5 text-[13px] text-secondary-text">

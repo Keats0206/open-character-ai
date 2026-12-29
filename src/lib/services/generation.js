@@ -2,6 +2,7 @@ import { streamText } from "ai";
 import { openai } from "@ai-sdk/openai";
 import { prisma } from "../prisma.js";
 import { getAllowance, reserveReply } from "../allowance.js";
+import { HOSTED_MODEL } from "../models.js";
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -129,7 +130,7 @@ export class GenerationService {
     onDelta = null, // called with each chunk of reply text as it arrives
   }) {
     const isUsingCustomKey = Boolean(customApiKey && customApiKey.trim().length > 0);
-    if (!isUsingCustomKey) model = "gpt-4o-mini";
+    if (!isUsingCustomKey) model = HOSTED_MODEL;
     let effectiveCost = 0;
     const idempotencyKey = `gen_${chatId}_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 
@@ -194,7 +195,8 @@ export class GenerationService {
             model: openai.chat(model),
             system: systemPrompt,
             messages: [{ role: "user", content }],
-            temperature: Math.min(2, Math.max(0, Number(temperature) || 1)),
+            // Hidden reasoning would delay the reply and count against its length. This model has no temperature setting.
+            providerOptions: { openai: { reasoningEffort: "none" } },
             // Credit replies are flat-priced, so cap length server-side.
             maxOutputTokens: Math.min(1024, Math.max(64, Number(maxTokens) || 600)),
             abortSignal: AbortSignal.timeout(MAX_POLL_TIMEOUT_MS),

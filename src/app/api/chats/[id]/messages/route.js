@@ -5,6 +5,7 @@ import { assemblePrompt, findMatchingLoreEntries } from "@/lib/prompt-builder";
 import { getActiveLoreEntriesForChat } from "@/lib/lorebook";
 import { GenerationService } from "@/lib/services/generation";
 import { getAllowance } from "@/lib/allowance";
+import { HOSTED_MODEL } from "@/lib/models";
 import { adsAllowedInRegion } from "@/lib/gravity-privacy";
 import { fetchChatAd, isGravityEnabled, AD_EVERY_N_REPLIES } from "@/lib/gravity";
 
@@ -130,7 +131,7 @@ export async function POST(req, { params }) {
     }
 
     // Persist chat generation settings
-    const settingsObj = { model: isUsingCustomKey ? model : "gpt-4o-mini", temperature, maxTokens, reasoning: isUsingCustomKey && reasoning };
+    const settingsObj = { model: isUsingCustomKey ? model : HOSTED_MODEL, temperature, maxTokens, reasoning: isUsingCustomKey && reasoning };
     await prisma.chat.update({
       where: { id },
       data: {
