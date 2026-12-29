@@ -21,6 +21,41 @@ function gtag() {
 }
 
 let ready = false;
+let loaded = false;
+let sending = false;
+const waiting = [];
+
+// GA4's automatic events (history changes, scrolls, forms) read the real address,
+// which would reveal chat URLs. This keeps GA disabled except while we send an event.
+// GA reads this flag as it starts up, which also tells us it is ready for events:
+// anything sent earlier is queued, handled after the flag resets, and dropped.
+function blockAutomaticEvents() {
+  Object.defineProperty(window, `ga-disable-${GA_ID}`, {
+    configurable: true,
+    get: () => {
+      if (!loaded) setTimeout(flush);
+      return !sending;
+    },
+  });
+}
+
+function send(args) {
+  sending = true;
+  try { gtag(...args); } finally { sending = false; }
+}
+
+function flush() {
+  if (loaded) return;
+  loaded = true;
+  waiting.splice(0).forEach(send);
+}
+
+// Called once gtag.js has loaded. The timer is a fallback if the flag is never read.
+export function gaLoaded() {
+  init();
+  setTimeout(flush, 3000);
+}
+
 let lastPage = null;
 
 function setPage() {
@@ -38,6 +73,7 @@ function setPage() {
 function init() {
   if (ready) return;
   ready = true;
+  blockAutomaticEvents();
   window.dataLayer = window.dataLayer || [];
   const ads = { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" };
   gtag("consent", "default", { ...ads, analytics_storage: "denied", region: CONSENT_REGIONS });
@@ -51,6 +87,8 @@ export function gaEvent(name, params = {}) {
   if (!GA_ID || typeof window === "undefined") return;
   init();
   const page = setPage();
-  gtag("event", name, { ...page, ...params });
+  const args = ["event", name, { ...page, ...params }];
+  if (loaded) send(args);
+  else waiting.push(args);
   if (name === "page_view") lastPage = page.page_location;
 }

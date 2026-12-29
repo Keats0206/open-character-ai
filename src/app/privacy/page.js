@@ -32,8 +32,9 @@ export default function Privacy() {
           moderation service.
         </p>
         <p>
-          Vercel Web Analytics counts visits and referrers on public pages. Chat
-          pages are not included.
+          Vercel Web Analytics counts visits and referrers on public pages. In
+          chats, it only counts ad views and clicks and where the ad appeared,
+          never the chat address or message text.
         </p>
         <p>
           We use Google Analytics to count visits and actions such as starting

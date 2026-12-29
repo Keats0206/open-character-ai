@@ -54,7 +54,7 @@ export default function ChatNotice({ isOpen, onClose, onAccept, adsAvailable, al
         )}
         <p>
           Characters are AI, and RoleLM is for adults only.{" "}
-          <a href="/privacy" target="_blank" className="underline">Privacy</a>
+          <a href="/terms" target="_blank" className="underline">Terms</a> · <a href="/privacy" target="_blank" className="underline">Privacy</a>
         </p>
         <div className="flex gap-3">
           <Button label="Go back" variant="secondary" size="md" onClick={onClose} />
